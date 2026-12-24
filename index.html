@@ -3,74 +3,73 @@
 <head>
 <meta charset="utf-8">
 <title>Longstride puzzle hunt</title>
-<meta name="claude:search" content="A turn-based puzzle roguelite for one hand on a phone. Drag your hunter as far as you like through a six by six board to line up combos, stepping around red tiles that hurt. The monster hits every turn, so shields and hearts matter. Four hunts and a boss, no timers, saves after every move. Flat colourful shapes, a match-three board and a monster above it.">
+<meta name="claude:search" content="A turn-based puzzle roguelite for one hand on a phone. Plan as long as you like, then drag your hunter through a six by six board for a few seconds to line up combos. Groups of enemies have different weaknesses, health carries over between fights, and a boss waits at the end. Flat colourful shapes, a match-three board and monsters above it.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <style>
-:root{color-scheme:dark;--bed:#241829;--deep:#180f1c;--ink:#fff6ea;--soft:#cdb9c9;--line:#4a3452;--hit:#ff3b4e;--go:#ffe14d;--ok:#6fe3a5;--sky:#7fcfc4;--sky2:#ffe9b8}
+:root{color-scheme:dark;--bed:#241829;--deep:#180f1c;--ink:#fff6ea;--hit:#ff3b4e;--go:#ffe14d;--ok:#6fe3a5;--sky:#7fcfc4;--sky2:#ffe9b8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:var(--ink);font:500 15px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-h1,h2,b.n,.big{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1,h2{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.08;margin:0}
 button{font:800 16px/1.15 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:#3a2742;border:0;border-radius:14px;min-height:48px;padding:8px 14px;touch-action:manipulation;cursor:pointer}
-button:active{transform:translateY(2px)}button:disabled{opacity:.42}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;background:var(--bed);padding-bottom:env(safe-area-inset-bottom,0px)}
-#arena{flex:1 1 0;min-height:118px;position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2));color:#241829;padding-top:env(safe-area-inset-top,0px)}
-#land,#beast{position:absolute;inset:0;width:100%;height:100%}
-#beast{inset:auto 0 0 auto;width:56%;height:94%;right:-1%}
-#beast.shake{animation:sh .28s}@keyframes sh{25%{transform:translateX(9px) rotate(2deg)}60%{transform:translateX(-6px)}}
-#beast.lunge{animation:lu .4s}@keyframes lu{45%{transform:translate(-22px,26px) scale(1.16)}}
-#info{position:relative;padding:10px 14px;width:62%;display:grid;gap:5px}
-#info h2{font-size:clamp(18px,5.4vw,24px)}
-#trick{font-size:13px;line-height:1.3;font-weight:800;max-width:24ch}
-.bar{height:14px;border-radius:7px;background:#2418294d;position:relative;overflow:hidden}
-.bar i{position:absolute;inset:0;border-radius:7px;transform-origin:left;transition:transform .35s}
-#mhp{background:#241829;height:18px}#mnum{position:absolute;inset:0;text-align:center;line-height:18px;color:#fff;text-shadow:0 1px 2px #0009}#mhp i{background:var(--hit)}
-.num{font-weight:800;font-size:13px}
-#top{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:2}
-#top button{min-height:40px;min-width:44px;padding:4px 10px;background:#241829cc;font-size:14px}
-#plan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;height:52px;overflow:hidden;flex:none;background:var(--deep);font-weight:800;font-size:14px}
+#arena{flex:1 1 0;min-height:178px;position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2));color:#241829;padding-top:env(safe-area-inset-top,0px)}
+#land{position:absolute;inset:0;width:100%;height:100%}
+#foes{position:relative;height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px;justify-content:center}
+#foes.one{grid-auto-columns:minmax(0,300px)}
+.foe{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;background:none;color:#241829;padding:4px 4px 5px;border-radius:16px;min-height:0;font-size:13px;line-height:1.15;border:3px solid transparent;transition:opacity .4s}
+.foe:active{transform:none}.foe.aim{border-color:#241829;background:#ffffff59}
+.foe.dead{opacity:.13}.pic{flex:1 1 0;min-height:40px;transform-origin:50% 100%}
+.foe b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foe .tr{min-height:30px;font-weight:800;color:#3a2742}
+.cd{align-self:center;background:#241829;color:#fff;border-radius:10px;padding:3px 9px;white-space:nowrap}.cd.now{background:var(--hit)}
+.pic.shake{animation:sh .28s}@keyframes sh{25%{transform:translateX(9px) rotate(2deg)}60%{transform:translateX(-6px)}}
+.pic.lunge{animation:lu .4s}@keyframes lu{45%{transform:translateY(22px) scale(1.18)}}
+.bar{height:16px;border-radius:8px;background:#241829;position:relative;overflow:hidden;width:100%}
+.bar i,.bar u{position:absolute;inset:0;transform-origin:left;transition:transform .3s}.bar i{background:#ffb3ba}.bar u{background:var(--hit)}
+.bar span{position:absolute;inset:0;text-align:center;line-height:16px;color:#fff;font-size:13px;font-weight:800;text-shadow:0 1px 2px #000b}
+#plan{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px;height:50px;overflow:hidden;flex:none;background:var(--deep);font-weight:800;font-size:14px}
 #plan span{line-height:1.25}#plan .r{text-align:right;flex:none}
+#time{height:10px;flex:none;background:var(--deep)}#time i{display:block;height:100%;background:var(--go);transform-origin:left}#time.low i{background:var(--hit)}
 .bad{color:#ff8791}.good{color:var(--ok)}.gold{color:var(--go)}
-#board{display:block;margin:0 auto;touch-action:none;cursor:grab}
-#me{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px 4px}
-#php{height:18px;background:var(--deep)}#php i{background:#ff7fae}#php .num{position:absolute;inset:0;text-align:center;line-height:18px;color:#fff;text-shadow:0 1px 2px #0009}
+#board{display:block;margin:0 auto;touch-action:none;cursor:grab;flex:none}
+#me{display:grid;grid-template-columns:minmax(0,1fr) 128px 48px;gap:8px;align-items:center;padding:8px 12px 10px;flex:none}
+#php{height:20px;background:var(--deep)}#php u{background:#ff7fae}#php i{background:#7b4059}#php span{line-height:20px}
 #guard{font-size:13px;color:#a9c9ff;font-weight:800;height:18px;overflow:hidden;white-space:nowrap}
-#skill{min-width:138px;position:relative;overflow:hidden;font-size:14px}#skill i{position:absolute;inset:0;background:#8d59e8;transform-origin:left;transition:transform .3s;transform:scaleX(0)}#skill b{position:relative}
+#skill{position:relative;overflow:hidden;font-size:14px;padding:6px}#skill i{position:absolute;inset:0;background:#8d59e8;transform-origin:left;transition:transform .3s;transform:scaleX(0)}#skill b{position:relative}
 #skill.ready{box-shadow:0 0 0 3px #d9bdff}
-#keys{display:grid;grid-template-columns:auto 112px minmax(0,1fr);gap:8px;padding:4px 14px 12px}
-#strike{background:var(--go);color:#241829;font:400 20px/1 "Dela Gothic One",sans-serif}
 #over{position:fixed;inset:0;background:#180f1cee;display:none;overflow-y:auto;z-index:5;padding:max(20px,env(safe-area-inset-top,0px)) 16px max(20px,env(safe-area-inset-bottom,0px))}
 #over.on{display:flex}#card{margin:auto;width:100%;max-width:440px;display:grid;gap:12px}
 #card h1{font-size:clamp(30px,9vw,42px)}#card p{margin:0;color:#ecdfe9}
 .pick{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 14px 10px 8px;background:#3a2742;border-radius:18px;font-weight:500;font-size:15px}
-.pick svg{width:88px;height:76px}.pick h2{font-size:19px;margin-bottom:3px}.pick em{display:block;font-style:normal;color:var(--go);font-weight:800;margin-top:4px}
+.pick svg{max-width:88px;max-height:76px}.pick .sm{display:flex}.pick .sm svg{max-width:44px;max-height:36px}.pick h2{font-size:19px;margin-bottom:3px}.pick em{display:block;font-style:normal;color:var(--go);font-weight:800;margin-top:4px}
 .main{background:var(--go);color:#241829;min-height:56px;font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:84px;font-size:18px}.two small{display:block;font-size:14px;font-weight:500;margin-top:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg .on{background:var(--go);color:#241829}
 ol{margin:0;padding-left:1.3em;display:grid;gap:8px}ol b{color:var(--go)}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center;font-size:13px;font-weight:800}.tiles canvas{width:46px;height:46px;display:block;margin:0 auto 2px}
-#pop{position:fixed;pointer-events:none;left:0;right:0;text-align:center;z-index:3;font:400 46px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:8px #241829;paint-order:stroke fill;opacity:0}
-#pop.on{animation:po .5s}@keyframes po{0%{opacity:1;transform:scale(1.5)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-@media(max-height:640px){#keys{padding-bottom:8px}button{min-height:44px}#trick{font-size:13px}}
-@media(prefers-reduced-motion:reduce){#beast.shake,#beast.lunge{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;line-height:1.25;font-weight:800}.tiles canvas{width:46px;height:46px;display:block;margin:0 auto 2px}.tiles span{font-weight:500}
+#pop{position:fixed;pointer-events:none;left:0;right:0;text-align:center;z-index:3;font:400 42px/1 "Dela Gothic One",sans-serif;color:#fff;-webkit-text-stroke:8px #241829;paint-order:stroke fill;opacity:0}
+#pop.on{animation:po .6s}@keyframes po{0%{opacity:1;transform:scale(1.5)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.pic.shake,.pic.lunge{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="arena">
-    <svg id="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="70" cy="150" r="58" fill="#fff" opacity=".35"/><path d="M0 150 70 96l46 34 62-62 74 70 54-34 94 60v90H0z" fill="#241829" opacity=".16"/><path d="M0 176q100-34 200-10t200-14v60H0z" fill="#241829" opacity=".3"/></svg>
-    <div id="beast"></div>
-    <div id="info"><h2 id="mname">Longstride</h2><div class="bar" id="mhp"><i></i><div class="num" id="mnum"></div></div><div id="trick"></div></div>
-    <div id="top"><button id="mute" aria-label="Sound on or off">Sound</button><button id="help" aria-label="How to play">?</button></div>
+    <svg id="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="70" cy="150" r="58" fill="#fff" opacity=".35"/><path d="M0 150 70 96l46 34 62-62 74 70 54-34 94 60v90H0z" fill="#241829" opacity=".12"/></svg>
+    <div id="foes"></div>
   </div>
   <div id="plan"><span id="does"></span><span class="r" id="takes"></span></div>
+  <div id="time"><i></i></div>
   <canvas id="board" aria-label="Game board"></canvas>
-  <div id="me"><div><div class="bar" id="php"><i></i><div class="num"></div></div><div id="guard"></div></div><button id="skill"><i></i><b></b></button></div>
-  <div id="keys"><button id="undo">Undo</button><button id="reset">Start over</button><button id="strike">Strike</button></div>
+  <div id="me"><div><div class="bar" id="php"><i></i><u></u><span></span></div><div id="guard"></div></div><button id="skill"><i></i><b></b></button><button id="help" aria-label="How to play and settings">?</button></div>
 </div>
 <div id="pop"></div>
 <div id="over"><div id="card"></div></div>
-<script src="engine.js?v=20261224004339"></script>
-<script src="beasts.js?v=20261224004339"></script>
-<script src="ui.js?v=20261224004339"></script>
+<script src="engine.js?v=20261224015555"></script>
+<script src="beasts.js?v=20261224015555"></script>
+<script src="ui.js?v=20261224015555"></script>
 </body>
 </html>
