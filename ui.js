@@ -101,7 +101,7 @@ function burst(c, col) { if (calm) return; for (let i = 0; i < 6; i++) { const a
 function hud() {
   if (!s || !s.f) return; const f = s.f, m = E.foe(s), it = f.intent; pv = E.preview(s);
   $('mname').textContent = m.name; $('mhp').firstChild.style.transform = `scaleX(${f.hp / f.max})`; $('mnum').textContent = `${f.hp} / ${f.max}`;
-  $('trick').textContent = f.stagger ? 'It's reeling! +50% damage this turn.' : f.boss && f.phase ? m.phases[f.phase] + '. ' + m.late[f.phase - 1] : m.trick;
+  $('trick').textContent = f.stagger ? 'It is reeling! +50% damage this turn.' : f.boss && f.phase ? m.phases[f.phase] + '. ' + m.late[f.phase - 1] : m.trick;
   if (!busy) setHp(Math.max(0, f.php - pv.red), pv.red ? `${Math.max(0, f.php - pv.red)} / ${E.HP}  (red: -${pv.red})` : '');
   $('guard').textContent = (f.block ? `${f.block} shield  ` : '') + (f.brace ? 'Braced' : f.free ? "Red can't hurt you" : '');
   const n = E.need(s), h = E.HUNTERS[s.hunter], ready = f.sparks >= n; $('skill').querySelector('b').textContent = ready ? h.skill : `${h.skill} ${f.sparks}/${n}`; $('skill').querySelector('i').style.transform = `scaleX(${f.sparks / n})`; $('skill').disabled = busy || !ready; $('skill').classList.toggle('ready', ready && !busy);
