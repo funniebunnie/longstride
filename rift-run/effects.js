@@ -10,12 +10,14 @@ function center(i){
  return {x:r.left+r.width/2-s.left,w:r.width}
 }
 function popup(i,t,c,label=''){
+ if(t[0]==='+')pose(i,'cast',800)
  let tag=document.createElement('span')
  tag.className='number';tag.innerHTML=(label?'<small>'+label+'</small>':'')+t
  tag.style.color=c;tag.style.left=center(i).x+'px';$('scene').append(tag)
  if(!reduced)tag.animate([{top:'52%',opacity:0},{top:'39%',opacity:1},{top:'43%'}],fast?85:320)
 }
 function drawHit(i,type){
+ if(type<2)pose(i,'hurt',460)
  let {x,w}=center(i),art=document.createElementNS('http://www.w3.org/2000/svg','svg')
  art.setAttribute('class','effect');art.setAttribute('viewBox','0 0 120 150');art.setAttribute('preserveAspectRatio','none')
  art.style.left=x-w/2+'px';art.style.width=w+'px';art.style.color=combatColors[type]
@@ -33,6 +35,7 @@ function shieldCard(head,text,guarded){
  if(!reduced)tag.animate([{scale:'.87',opacity:.3},{scale:'1.04'},{scale:'1'}],290)
 }
 function launch(i,d){
+ if(d)pose(i,'attack',640)
  if(!d||reduced)return
  let r=$('party').children[i].getBoundingClientRect(),dest=grid.getBoundingClientRect()
  let dot=document.createElement('span'),x=r.left+r.width/2,y=r.top+r.height*.55

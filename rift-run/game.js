@@ -98,7 +98,7 @@ function incoming(){return team.reduce((s,e)=>s+(e.hp?plan(e).atk:0),0)}
 function showParty(){
  $('scene').innerHTML=art(0).split('<g id="monster"')[0]+'</svg><div id=party></div>'
  team.forEach((e,i)=>{
- let btn=document.createElement('button');btn.className='foe';if(wind())btn.style.filter='hue-rotate(135deg)';btn.innerHTML='<em></em>'+portrait(e.id)+'<b></b><span class="rail"><i></i></span>'
+ let btn=document.createElement('button');btn.className='foe';btn.innerHTML='<em></em>'+portrait(wind()?6:e.id)+'<b></b><span class="rail"><i></i></span>'
  btn.onclick=()=>{if(!busy&&!drag&&e.hp){target=i;render('Target · '+(wind()?'Gale King':enemies[e.id]))}}
  $('party').append(btn)
  })
@@ -554,7 +554,7 @@ function cast(){
  let changed=open.filter(i=>b[i]!==old[i])
  if(!changed.length){render('No orbs to change · Mana saved');return}
  unlock();fx('pop',.78);stars-=cost();boost=true;hint=[]
- render(skills[kind][0]+' · Rearrange, then release')
+ render(skills[kind][0]+' · Rearrange, then release');cutin(kind,skills[kind][0])
  if(!reduced)changed.forEach((i,j)=>gem(i).animate([{transform:'scale(.4)',filter:'brightness(2)'},{transform:'scale(1.09)'},{transform:'none'}],{duration:270,delay:j*6,fill:'backwards'}))
 }
 $('burst').onclick=cast
