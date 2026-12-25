@@ -109,8 +109,7 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 #totals b{font-variant-numeric:tabular-nums}
 #totals .lit small{animation:gain .32s ease-out}
 @keyframes gain{from{scale:.6;opacity:.3}55%{scale:1.3}to{scale:1;opacity:1}}
-#party .foe.dead{pointer-events:none;opacity:1;filter:none;animation:vanish .84s both}
-@keyframes vanish{0%,25%{opacity:1}35%{filter:brightness(4) saturate(0);scale:1.06}100%{opacity:0;filter:blur(6px);scale:.38;translate:0 -12%}}
+#party .foe.dead{pointer-events:none;opacity:1;filter:none;box-shadow:none;background:none}#party .foe.dead>:is(em,b,.rail){opacity:0;transition:opacity .4s}
 .shard{position:absolute;width:7px;height:11px;clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%);pointer-events:none;z-index:9}
 #scene .number b{font-variant-numeric:tabular-nums}
 #modal .relic{--hue:#b3dcf6;display:flex;gap:12px;align-items:center;position:relative;border:1px solid var(--hue);background:linear-gradient(105deg,color-mix(in srgb,var(--hue) 14%,#10192e),#15223c);min-height:90px;overflow:hidden}
@@ -123,7 +122,7 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 #modal .relic:not(.revealed){border-color:#626a9c;background:repeating-linear-gradient(45deg,#232d50 0 10px,#273355 10px 20px);box-shadow:none}
 #modal .relic:not(.revealed)>*{visibility:hidden}
 #modal .relic:not(.revealed):after{content:'✧';position:absolute;inset:0;display:grid;place-items:center;color:#ffdb87;font-size:36px}
-@media(prefers-reduced-motion:reduce){#gravity i,#party .foe.dead,#totals .lit small{animation:none}}
+@media(prefers-reduced-motion:reduce){#gravity i,#totals .lit small{animation:none}}
 
 /* Character art */
 .foe{z-index:1}.foe.active{z-index:2}

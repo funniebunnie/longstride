@@ -1,16 +1,26 @@
 // Pictures live in art/. Each monster has <monster>-idle1.webp and <monster>-attack1.webp, facing the player.
 // Each pose lists [width, height] compared with the monster's standing height. rig.js animates them.
 const monsters=[
- {key:'duskfang',w:0.613,poses:{idle: [[0.613, 1.0]], attack: [[0.804, 1.023]]}},
- {key:'stonehide',w:0.776,poses:{idle: [[0.776, 1.0]], attack: [[0.829, 1.025]]}},
- {key:'weaver',w:0.986,poses:{idle: [[0.986, 1.0]], attack: [[0.936, 0.728]]}},
- {key:'warden',w:0.773,poses:{idle: [[0.773, 1.0]], attack: [[0.805, 0.994]]}},
- {key:'riftking',w:1.127,poses:{idle: [[1.127, 1.0]], attack: [[1.076, 0.901]]}},
- {key:'mender',w:0.738,poses:{idle: [[0.738, 1.0]], attack: [[0.645, 1.0]]}},
- {key:'galeking',w:1.167,poses:{idle: [[1.167, 1.0]], attack: [[1.167, 0.988]]}}
+ {key:'duskfang',size:.8,w:0.729,poses:{idle: [[0.729, 1.0]], attack: [[0.876, 0.892]], hurt: [[0.798, 0.967]], die: [[0.964, 0.572]]}},
+ {key:'stonehide',size:.82,room:1.2,w:1.409,poses:{idle: [[1.409, 1.0]], attack: [[1.15, 0.93]], hurt: [[1.345, 0.993]], die: [[1.902, 0.544]]}},
+ {key:'weaver',size:.92,w:1.222,poses:{idle: [[1.222, 1.0]], attack: [[1.187, 1.074]], hurt: [[1.11, 1.12]], die: [[1.65, 0.557]]}},
+ {key:'warden',size:.9,w:0.751,poses:{idle: [[0.751, 1.0]], attack: [[0.694, 1.07]], hurt: [[0.782, 0.99]], die: [[1.16, 0.874]]}},
+ {key:'riftking',w:1.001,poses:{idle: [[1.001, 1.0]], attack: [[1.34, 1.02]], hurt: [[1.036, 1.006]], die: [[0.822, 0.907]]}},
+ {key:'mender',w:0.805,poses:{idle: [[0.805, 1.0]], attack: [[0.696, 0.999]], hurt: [[0.72, 1.083]], die: [[1.28, 0.613]]}},
+ {key:'galeking',w:1.041,poses:{idle: [[1.041, 1.0]], attack: [[1.22, 0.876]], hurt: [[1.024, 1.06]], die: [[0.993, 0.881]]}},
+ {key:'emberling',size:.56,room:.8,w:1.22,poses:{idle: [[1.22, 1.0]], attack: [[0.978, 1.172]], hurt: [[1.242, 1.072]], die: [[1.421, 0.699]]}},
+ {key:'gloomcap',size:.58,room:.8,w:0.845,poses:{idle: [[0.845, 1.0]], attack: [[1.239, 1.088]], hurt: [[1.003, 0.877]], die: [[0.945, 0.75]]}},
+ {key:'gelmaw',size:.54,room:.85,w:0.919,poses:{idle: [[0.919, 1.0]], attack: [[1.181, 1.03]], hurt: [[0.931, 0.959]], die: [[1.167, 0.744]]}},
+ {key:'voltbat',size:.5,room:.9,lift:.42,w:2.333,poses:{idle: [[2.333, 1.0]], attack: [[2.458, 1.156]], hurt: [[2.305, 1.18]], die: [[2.242, 0.893]]}},
+ {key:'shardeye',size:.56,room:.8,lift:.34,w:1.026,poses:{idle: [[1.026, 1.0]], attack: [[0.91, 1.05]], hurt: [[1, 0.959]], die: [[1.07, 0.74]]}},
+ {key:'foxfire',size:.84,w:0.925,poses:{idle: [[0.925, 1.0]], attack: [[0.901, 1.015]], hurt: [[0.952, 1.154]], die: [[0.939, 0.883]]}},
+ {key:'thornmaw',size:.95,w:0.942,poses:{idle: [[0.942, 1.0]], attack: [[0.865, 1.064]], hurt: [[0.9, 1.139]], die: [[1.043, 0.713]]}},
+ {key:'frostreaper',size:.9,lift:.05,w:0.574,poses:{idle: [[0.574, 1.0]], attack: [[0.599, 0.987]], hurt: [[0.737, 0.985]], die: [[1.04, 0.549]]}},
+ {key:'dunestinger',room:1.25,w:1.147,poses:{idle: [[1.147, 1.0]], attack: [[0.911, 0.951]], hurt: [[1.114, 1.099]], die: [[1.519, 0.673]]}},
+ {key:'magmawyrm',w:0.761,poses:{idle: [[0.761, 1.0]], attack: [[0.59, 1.04]], hurt: [[0.663, 1.07]], die: [[1.21, 0.619]]}}
 ]
 const places=[['forest','sepia(.35) hue-rotate(205deg) saturate(1.25) brightness(.72)'],['desert',''],['swamp',''],['forest',''],['snow',''],['desert','hue-rotate(-18deg) brightness(.62)'],['snow','hue-rotate(38deg) saturate(.75) brightness(.72)'],['volcano',''],['storm','']]
-const placeOf=()=>places[[0,1,3,5,7][n]+route[n]]
+const placeOf=()=>places[room()[3]]
 // The battlefield. The empty monster group is where showParty splits the drawing.
 const art=()=>{let [bg,tint]=placeOf();return `<svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice"><image href="./art/bg-${bg}.webp" x="0" y="-44" width="400" height="229" preserveAspectRatio="xMidYMid slice" style="filter:${tint||'none'}"/><g id="monster"></g></svg>`}
 const colors=['#ff7554','#4eb5fe','#51dfb0','#be8cff','#ffcc58','#8592ad','#454c68','#ffcc76'],icons=['M17 43L42 11 51 9 49 20 24 48Z M11 32L28 49 24 53 7 36Z M10 45L15 50 9 56 4 51Z','M30 11L46 17V29Q46 42 30 49Q14 42 14 29V17ZM30 17V42Q40 36 40 28V21Z','M34 8L14 33H27L23 52 47 24H33Z','M30 10L36 24 51 30 36 36 30 50 24 36 9 30 24 24Z','M14 12H33L21 31H31L14 49ZM37 12H46V49H21L40 25H30Z','M13 38L21 19 35 14 47 32 42 42 20 45Z','M27 10H33V50H27ZM10 27H50V33H10ZM14 18L18 14 46 42 42 46ZM42 14L46 18 18 46 14 42Z','']

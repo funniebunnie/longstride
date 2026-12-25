@@ -20,7 +20,10 @@ function ping(count){
 }
 document.getElementById('sound').onclick=()=>{enabled=!enabled;$('sound').textContent=enabled?'FX on':'FX off';unlock();ping(1)}
 const $=id=>document.getElementById(id),grid=$('grid'),modal=$('modal'),range=n=>Array.from({length:n},(_,i)=>i),X=i=>i%6,Y=i=>i/6|0,wait=n=>new Promise(r=>setTimeout(r,n)),roll=n=>Math.random()*n|0,choose=a=>a[roll(a.length)],uniq=a=>[...new Set(a)]
-const enemies=['Duskfang','Stonehide','Weaver','Warden','Rift King','Mender']
+const enemies=['Duskfang','Stonehide','Weaver','Warden','Rift King','Mender','Gale King','Emberling','Gloomcap','Gelmaw','Voltbat','Shardeye','Foxfire','Thornmaw','Frost Reaper','Dunestinger','Magma Wyrm']
+// Each monster's attack on a repeating three-turn pattern, and its starting health. Same order as enemies.
+const attacksOf=[[5,0,6],[5,0,11],[2,3,4],[5,3,7],[7,0,13],[0,2,3],[7,0,13],[2,0,3],[0,2,4],[3,0,4],[3,0,3],[0,0,10],[5,2,6],[4,0,9],[6,0,12],[4,4,8],[6,3,14]]
+const healthOf=[15,28,17,21,54,11,54,7,10,13,8,12,20,20,26,25,40]
 let hero=14,kind=0
 const pilots=['Commander','Skylark','Shifter','Duelist','Tempest']
 const traits=['3 extra seconds per move.','Tap any orb to fly there before dragging.','Your landing orb joins its largest possible match.','Start where you landed or tap any sword.','Start where you landed or tap any top or bottom orb.']
@@ -111,17 +114,20 @@ perks.push(
  ['Chain reaction','A group of 5 or more blasts every enemy for 2 damage.'],
  ['Mirror blade','Match Strike and Guard in the same wave to deal 2 damage to every enemy.'])
 let b,hp,foe,n,turn,stars,shield,best,rounds,wall,hints,bag,drag,busy=false,hint=[],snap,broke,base=10,boost=false,team,target,route,bonus=0
-const paths=[
- [['Twilight Pass',[0,5],'Tap a foe to aim. The Mender heals allies.']],
- [['Stone Steps',[1],'Watch for the slam after Stonehide charges.'],['Silk Hollow',[2,0],'The Weaver plants a mine every turn. Clear beside it.']],
- [['Twin Gates',[3,5],'The Mender heals allies.'],['Wolf Den',[0,0,0],'Three staggered attacks. Lightning hits the whole pack.']],
- [['Deep Quarry',[1,2],'Defeat the Weaver to stop new mines.'],['High Keep',[3,0,5],'A Mender and two attackers.']],
- [['Rift Summit',[4],'Gravity rotates clockwise each turn.'],['Gale Spire',[4],'Gale King pushes you on each hit.']]
+// Every hunt that can appear at each stage: name, monsters, tip and place. A run draws one start, then two choices per stage.
+const hunts=[
+ [['Twilight Pass',[0,5],'Tap a foe to aim. The Mender heals allies.',0],['Ember Hollow',[7,7,7],'Three small attackers. Lightning hits the whole pack.',5],['Slime Road',[9,8],'Tap a foe to aim.',1]],
+ [['Stone Steps',[1],'Watch for the slam after Stonehide charges.',1],['Silk Hollow',[2,0],'The Weaver plants a mine every turn. Clear beside it.',2],['Briar Den',[13,8],'Watch for the bite after Thornmaw charges.',0],['Bat Cave',[10,9,10],'Lightning hits the whole pack.',6]],
+ [['Twin Gates',[3,5],'The Mender heals allies.',3],['Wolf Den',[0,0,0],'Three staggered attacks. Lightning hits the whole pack.',4],['Fox Shrine',[12,11],'Shardeye charges for two turns, then fires.',0],['Spore Glade',[8,5,8],'The Mender heals allies.',2]],
+ [['Deep Quarry',[1,2],'Defeat the Weaver to stop new mines.',5],['High Keep',[3,0,5],'A Mender and two attackers.',6],['Dune Sea',[7,15,7],'Two Emberlings guard the Dunestinger.',1],['Frozen Crypt',[14,10],'Watch for the scythe after the Frost Reaper charges.',4],['Cinder Pit',[16],'Every third attack is huge. Save Guard for it.',5]],
+ [['Rift Summit',[4],'Gravity rotates clockwise each turn.',7],['Gale Spire',[4],'Gale King pushes you on each hit.',8]]
 ]
+const pickHunts=()=>hunts.map((all,k)=>k===4?all:shuffled(all.slice()).slice(0,k?2:1))
+let paths=pickHunts()
 const has=i=>bag.includes(i),secs=()=>base+(kind===0?3:0)+(has(7)?1:0)+bonus,room=()=>paths[n][route[n]]
 function plan(e){
  let r=(turn+e.offset)%3
- let action=[[5,0,6],[5,0,11],[2,3,4],[5,3,7],[7,0,13],[0,2,3]][e.id][r]
+ let action=attacksOf[e.id][r]
  let heal=e.id===5&&r===0?4:0
  let raw=action? action+Math.ceil(Math.max(0,turn-6)/2):0
  return {raw,heal,atk:raw}
@@ -132,8 +138,10 @@ function showParty(){
  team.forEach((e,i)=>{
  let btn=document.createElement('button');btn.className='foe';btn.innerHTML='<em></em>'+portrait(wind()?6:e.id)+'<b></b><span class="rail"><i></i></span>'
  btn.onclick=()=>{if(!busy&&!drag&&e.hp){target=i;render('Target · '+(wind()?'Gale King':enemies[e.id]))}}
+ btn.style.flexGrow=monsters[wind()?6:e.id].room||1
  $('party').append(btn)
  })
+ castOf(team.map(e=>wind()?6:e.id))
  updateParty()
 }
 function updateParty(){
@@ -372,7 +380,7 @@ function plant(){
 function setup(retry=false){lastTurn='';previous=null
  busy=false;hint=[];boost=broke=false;turn=shield=target=0;stars=has(11)?cost():Math.min(cost(),2+(has(4)?2:0))
  team=room()[1].map((id,i)=>{
- let max=[15,28,17,21,54,11][id]+n
+ let max=healthOf[id]+n
  return {id,hp:max,max,offset:room()[1].indexOf(id)===i?0:i}
  })
  foe=team.length
@@ -386,7 +394,7 @@ function setup(retry=false){lastTurn='';previous=null
  showParty();$('log').textContent='Sword · Shield · Lightning · Mana · Time'
  render()
 }
-function start(){bonus=0;hero=14;bag=[];best=rounds=n=0;hp=48;route=[0];setup()}
+function start(){bonus=0;hero=14;bag=[];best=rounds=n=0;hp=48;route=[0];paths=pickHunts();setup()}
 
 
 
@@ -497,7 +505,6 @@ function impact(i,d,color){
  let e=team[i],amount=Math.min(e.hp,d)
  hurt(e,d);if(!e.hp)defeats.push(dissolve(i));let storm=color===combatColors[1]
  drawHit(i,storm?1:0);burstLight(i,storm,count);popup(i,'−'+amount+' HP',color,storm?'Storm':d===2?'Thorns':'Strike')
- if(!reduced)$('party').children[i].animate([{filter:'brightness(3)',transform:'translateY(-9px) rotate(-4deg)'},{filter:'brightness(1.4)',transform:'translateY(3px)'},{transform:'none'}],330)
 }
 mark(-1,count+' COMBO'+(count===1?'':'S'),'Your turn · '+total+' strike · '+all+' storm · '+shield+' guard')
 celebrate(count)

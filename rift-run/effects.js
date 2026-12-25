@@ -61,15 +61,16 @@ function countTo(node,from,to,suffix,ms,prefix=''){
 async function dissolve(i){
  const btn=$('party').children[i],scene=$('scene')
  if(!reduced){
-   const {x,w}=center(i),time=fast?240:850
+   const {x,w}=center(i),time=fast?700:1750
+   pose(i,'die')
    const shards=range(18).map(j=>{
      let piece=document.createElement('i')
      piece.className='shard'
-     piece.style.left=x+'px';piece.style.top='48%'
+     piece.style.left=x+'px';piece.style.top='62%'
      piece.style.background=['#ffd888','#fff7df','#ff805c','#d994ff'][j%4]
      scene.append(piece)
      let dx=Math.cos(j*2.4)*w*(.18+j%4*.08),dy=Math.sin(j*2.4)*58
-     return piece.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.25},{opacity:0,transform:'translate('+dx+'px,'+(dy-26)+'px) rotate(250deg) scale(.35)'}],{duration:time*.78,delay:time*.22,fill:'both'}).finished.then(()=>piece.remove())
+     return piece.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.25},{opacity:0,transform:'translate('+dx+'px,'+(dy-26)+'px) rotate(250deg) scale(.35)'}],{duration:time*.42,delay:time*.56,fill:'both'}).finished.then(()=>piece.remove())
    })
    await Promise.all(shards)
  }
