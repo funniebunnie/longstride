@@ -198,3 +198,33 @@ main.resolving #status{color:#e1bfa1;font-size:12px}
 @media(max-height:700px){#modal:has(.vault) .relic{padding:7px 9px;margin-top:6px;min-height:68px}#modal .vault{height:30dvh}#modal .vault~.relic span{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){#modal .vault~.landed i{animation:treasureFloat 2.7s ease-in-out infinite alternate}#modal .vault~.landed:nth-child(odd) i{animation-delay:-1.4s}}
 @keyframes treasureFloat{from{translate:0 -2px}to{translate:0 2px}}
+
+/* Hunter portraits and trail */
+.hunterSprite{display:block;aspect-ratio:1;background:no-repeat 0 center/500% 100%;animation:hunterBreath 1.04s steps(5,jump-none) infinite alternate;filter:drop-shadow(0 3px 1px #25091190);pointer-events:none}
+@keyframes hunterBreath{to{background-position-x:100%}}
+#vista #figure .hunterSprite{position:absolute;width:min(31%,15dvh);left:1%;bottom:3%;z-index:1}
+#vista #figure{z-index:0}
+#vista #figure img{z-index:-2}
+#vista #figure:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#1b0a11c9,transparent 25% 55%,#200c13db)}
+#vista h2{position:relative}
+#vista #legend{left:22%;bottom:5%}
+#vista #legend h3{font-size:clamp(27px,8.5vw,40px)}
+#modal:has(#dungeon){width:min(97vw,460px);padding:10px}
+#dungeon header{color:#ffe5ab}
+#pan{height:clamp(268px,calc(95dvh - 215px),665px);overflow-y:auto;overscroll-behavior:contain;border:2px solid #b97b40;border-radius:12px;scrollbar-color:#b86b30 #532516;scrollbar-width:thin}
+#pan .terrain{height:max(825px,113dvh);background-size:100% 100%;border:none;border-radius:0;isolation:isolate}
+#pan .terrain svg{stroke-dasharray:none;stroke-linecap:round}
+#pan .future{stroke:#703b26;stroke-width:.65;stroke-dasharray:.55 1;opacity:.77}
+#pan .open{stroke:#823610;stroke-width:1;stroke-dasharray:.65 .8}
+#pan .chosen{stroke:#bb3615;stroke-width:1.35;stroke-dasharray:none;filter:drop-shadow(0 0 2px #ffff83)}
+#pan .walked{stroke:#1f755a;stroke-width:1.15}
+#pan .camp{position:absolute;top:95%;left:50%;translate:-50% -50%;font:bold 14px Georgia;background:#3f1c14;color:#ffde9b;border:1px solid;padding:1px 12px;border-radius:7px}
+#pan .stop i{width:clamp(44px,7.2dvh,60px)}
+#pan .stop b{font-size:12px;line-height:19px}
+#pan .stop:enabled i{border:3px solid #ffe78f;box-shadow:0 0 0 2px #622914,0 2px 10px #6c3917}
+#pan .stop:disabled:not(.visited){opacity:.79}
+#walker{position:absolute;width:clamp(68px,21%,92px);translate:-50% -77%;pointer-events:none;z-index:4}
+#walker:before{content:"";position:absolute;inset:75% 16% 4%;background:radial-gradient(#48200ec9,transparent 72%)}
+#dungeon #scout{min-height:84px}
+#dungeon #enter{text-align:center;margin:0;padding:12px}
+@media(prefers-reduced-motion:reduce){.hunterSprite{animation:none}}
