@@ -135,3 +135,25 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 .cutin b{font:italic 900 clamp(26px,9vw,42px) Georgia;color:#fff;text-shadow:0 3px 0 #0009,0 0 16px #0007}
 #scene .number{background:none;border:0;box-shadow:none;font-size:clamp(24px,7.6vw,36px);-webkit-text-stroke:5px #0d1228;paint-order:stroke fill;text-shadow:0 3px 8px #000a}
 #scene .number small{-webkit-text-stroke:3px #0d1228;paint-order:stroke fill;margin:0;font-size:11px}
+
+/* The battlefield reaches from the top of the screen to the board, and monsters fill it. */
+main{display:flex;flex-direction:column;height:min(100dvh,940px);padding:0 0 calc(4px + env(safe-area-inset-bottom))}
+main>*{flex:none}
+main>header{position:relative;z-index:12;height:calc(46px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top));text-shadow:0 1px 3px #0a1021,0 0 10px #0a1021}
+header button{background:#1c2842d9;white-space:nowrap}
+main>#scene{flex:1 1 0;height:auto;min-height:170px;margin-top:calc(-46px - env(safe-area-inset-top));border-radius:0}
+#scene:before{content:"";position:absolute;inset:0 0 auto;height:78px;background:linear-gradient(#0a1021d9,transparent);z-index:-1}
+@media(max-width:502px){main>#scene,main>#rule{margin-inline:calc(50% - 50vw)}}
+main>#rule{position:relative;z-index:3;min-height:0;margin-top:-1px;padding:3px 8px 4px;background:#10172c;border-radius:0}
+main>#rule.danger{background:#633046}
+#grid{margin:5px 0 7px}
+#tip,#log{height:19px;padding:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:19px}
+#party{padding:calc(50px + env(safe-area-inset-top)) 4px 0;gap:0;background:linear-gradient(transparent 62%,#10172cf2 97%)}
+.foe{justify-content:flex-end;padding:0 0 5px;max-width:none}
+.foe em{position:absolute;top:0;box-shadow:0 1px 6px #0008}
+.foe .mon{position:absolute;inset:-2px -9% 27px;width:auto;flex:none}
+.foe .mon img{--unit:min(100cqh,100cqw / var(--wide))}
+.foe:only-child .mon{inset:-34px -4% 20px}
+.foe:only-child .mon img{--unit:min(100cqh,100cqw / var(--wide))}
+@media(max-width:380px){header{font-size:clamp(13px,4vw,16px)}header button{padding:7px 9px;font-size:12px}}
+main>#status,.resolving main>#status,main.resolving>#status{height:32px}
