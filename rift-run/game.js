@@ -237,7 +237,7 @@ const gem=i=>grid.children[i].querySelector('svg')
 let lastTurn='',fast=false,manual=false,nextBeat=null,previous=null
 const mainEl=document.querySelector('main'),combatColors=['#ff917e','#6ff4cf','#ffd06f','#83cbff','#dfacff']
 const labels=['Strike','Storm','Time','Guard','Mana']
-$('totals').innerHTML=labels.map((l,i)=>'<span style="color:'+combatColors[i]+'">'+l+'<b>0</b></span>').join('')
+$('totals').innerHTML=labels.map((l,i)=>'<span style="color:'+combatColors[i]+'"><i>'+l+'</i><b>0</b></span>').join('')
 mainEl.addEventListener('pointerdown',e=>{
  if(!busy||e.target===$('hint')||e.target===$('sound'))return
  if(manual)nextBeat?.()
@@ -268,13 +268,13 @@ function tally(v,seconds,mana,active=-1,chain=0,ms=400){
  let before=Number(num.dataset.value||0),diff=parseInt(value)-before
  num.dataset.value=parseInt(value)
  if(busy&&diff>0&&active===-1){
- let delta=document.createElement('small');delta.textContent='+'+diff;el.append(delta)
+ let delta=document.createElement('small');delta.textContent='+'+diff;el.querySelector('i').append(delta)
  }
  countTo(num,before,parseInt(value),i===4?'/'+cost():i===2?'s':'',busy&&active!==-2&&diff>0?Math.min(310,ms*.76):0)
  if(changed&&busy&&active!==-2&&!reduced){
    const force=Math.min(1,chain*.068+Math.min(parseInt(value),22)*.022)
    num.getAnimations().forEach(a=>a.cancel())
-   num.animate([{transform:'scale(.87)'},{transform:'scale('+(1.34+force*.52)+')',color:'white',textShadow:'0 0 12px '+combatColors[i],offset:.28},{transform:'scale(1.09)',offset:.78},{transform:'none'}],fast?85:Math.min(450,ms+60))
+   num.animate([{transform:'scale(.87)'},{transform:'scale('+(1.07+force*.09)+')',color:'white',textShadow:'0 0 12px '+combatColors[i],offset:.28},{transform:'scale(1.09)',offset:.78},{transform:'none'}],fast?85:Math.min(450,ms+60))
    el.animate([{boxShadow:'inset 0 0 26px '+combatColors[i]+'a0'},{boxShadow:'inset 0 0 0 transparent'}],fast?80:ms)
  }
  })
@@ -297,13 +297,13 @@ async function charge(i){
  const el=$('totals').children[i]
  if(reduced||fast)return
  const num=el.querySelector('b')
- num.animate([{transform:'scale(1)'},{transform:'scale(1.65)',color:'white',offset:.38},{transform:'scale(1.28)'}],440)
+ num.animate([{transform:'scale(1)'},{transform:'scale(1.16)',color:'white',offset:.38},{transform:'scale(1.08)'}],440)
  await wait(380)
 }
 function echoBadge(v){
  for(const [j,i] of [0,3,1].entries()){
    const el=$('totals').children[i],amount=v?.echo?.[j]
-   if(amount)el.dataset.echo='◆ +'+amount
+   if(amount){el.dataset.echo=amount;el.style.setProperty('--echoText',JSON.stringify('+'+amount))}
    else delete el.dataset.echo
  }
 }
@@ -663,7 +663,7 @@ function cast(){
  if(!reduced)changed.forEach((i,j)=>gem(i).animate([{transform:'scale(.4)',filter:'brightness(2)'},{transform:'scale(1.09)'},{transform:'none'}],{duration:270,delay:j*6,fill:'backwards'}))
 }
 $('burst').onclick=cast
-$('help').onclick=()=>menu(pilots[kind]+' · XV','<p>'+abilityInfo(kind)+'</p><p>Your hunter rides a real tile. The tile can match and refill beneath you. Landings carry through fights. Tap an outlined orb to change your start. Move horizontally or vertically. Only straight lines of 3 or more clear. Your passive counts cascades. Shifter picks one color on release, preferring the original in a tie. Cascades use normal tiles.</p><p>Echo crystals match only each other. The ◆ numbers on the totals show the Echo bonus already included. Three add 2 Strike, 2 Guard and 1 Storm to powers you matched during the same turn, including cascades. Each extra crystal adds 1 to the Strike and Guard bonus. Storm gets half the total bonus, rounded up.</p><p>Pause during combat to step through each effect by tapping the board. Tap Auto to resume. The totals show the previous turn until you start a drag. Mana always shows your current charge.</p><p>Tap a target, then drag on the board to move your hunter. Line up 3 or more. Backtrack to undo. Release to attack. Empty moves reset.</p><p><b>Orange sword</b> · 5 to target<br><b>Blue shield</b> · 5 block this turn<br><b>Green bolt</b> · 3 to each foe<br><b>Purple star</b> · 2 mana. Cast your skill before moving. It changes orbs without starting the timer or clearing matches. Rocks and mines stay in place.<br><b>Amber hourglass</b> · Three add 2 seconds to your next move. Each extra orb adds 1 second. Groups and cascades stack up to +5s. Time carries into the next room and expires after one successful move.</p><p>Longer lines add power. At 3 combos get 1 mana. At 5 or more get 2 mana total. Two hints per wave, including retries. Combos never restore hints. Start each fight with 2 mana before relics. Your skill cost is your mana cap.</p><p>Match directly beside a rock or either side of a wall segment to break it. A wall blocks both movement and matches until then. When a mine falls onto your hunter, it becomes a fresh orb. The Rift King rotates gravity clockwise after every turn. Follow the arrows above the board. All cascades in one turn use the same direction. Fully block the Gale King to prevent knockback. Clear beside a mine for 4 target damage. Up to seven mines. Attacks grow after turn 7. Each wave restores up to 6 HP.</p>'+bag.map(i=>'<p><b>'+perks[i][0]+'</b> '+perks[i][1]+'</p>').join(''),[['Resume',()=>{}],['Move timer · '+base+'s ↻',()=>{base=base===10?12:base===12?8:10;render();$('help').click()}],['Change hunter · restart',selectHero]])
+$('help').onclick=()=>menu(pilots[kind]+' · XV','<p>'+abilityInfo(kind)+'</p><p>Your hunter rides a real tile. The tile can match and refill beneath you. Landings carry through fights. Tap an outlined orb to change your start. Move horizontally or vertically. Only straight lines of 3 or more clear. Your passive counts cascades. Shifter picks one color on release, preferring the original in a tie. Cascades use normal tiles.</p><p>Echo crystals match only each other. The purple + numbers beside the labels show the Echo bonus already included. Three add 2 Strike, 2 Guard and 1 Storm to powers you matched during the same turn, including cascades. Each extra crystal adds 1 to the Strike and Guard bonus. Storm gets half the total bonus, rounded up.</p><p>Pause during combat to step through each effect by tapping the board. Tap Auto to resume. The totals show the previous turn until you start a drag. Mana always shows your current charge.</p><p>Tap a target, then drag on the board to move your hunter. Line up 3 or more. Backtrack to undo. Release to attack. Empty moves reset.</p><p><b>Orange sword</b> · 5 to target<br><b>Blue shield</b> · 5 block this turn<br><b>Green bolt</b> · 3 to each foe<br><b>Purple star</b> · 2 mana. Cast your skill before moving. It changes orbs without starting the timer or clearing matches. Rocks and mines stay in place.<br><b>Amber hourglass</b> · Three add 2 seconds to your next move. Each extra orb adds 1 second. Groups and cascades stack up to +5s. Time carries into the next room and expires after one successful move.</p><p>Longer lines add power. At 3 combos get 1 mana. At 5 or more get 2 mana total. Two hints per wave, including retries. Combos never restore hints. Start each fight with 2 mana before relics. Your skill cost is your mana cap.</p><p>Match directly beside a rock or either side of a wall segment to break it. A wall blocks both movement and matches until then. When a mine falls onto your hunter, it becomes a fresh orb. The Rift King rotates gravity clockwise after every turn. Follow the arrows above the board. All cascades in one turn use the same direction. Fully block the Gale King to prevent knockback. Clear beside a mine for 4 target damage. Up to seven mines. Attacks grow after turn 7. Each wave restores up to 6 HP.</p>'+bag.map(i=>'<p><b>'+perks[i][0]+'</b> '+perks[i][1]+'</p>').join(''),[['Resume',()=>{}],['Move timer · '+base+'s ↻',()=>{base=base===10?12:base===12?8:10;render();$('help').click()}],['Change hunter · restart',selectHero]])
 
 
 
