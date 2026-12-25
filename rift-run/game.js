@@ -500,7 +500,6 @@ if(attacks.length){
  phase('Enemy attack · '+attacks.map(i=>plan(team[i]).atk).join(' + '),raw+' attack  vs  '+guard+' block')
  await beat(960)
  for(let i of attacks){
- if(!reduced)$('party').children[i].animate([{transform:'none'},{transform:'translateY(-6%) scale(.91)',offset:.32},{transform:'translateY(12%) scale(1.12)',offset:.64},{transform:'none'}],420)
  launch(i,plan(team[i]).atk);team[i].weak=0
  }
  await wait(fast?125:525)

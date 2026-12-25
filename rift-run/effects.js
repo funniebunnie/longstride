@@ -43,7 +43,7 @@ function launch(i,d){
  let r=$('party').children[i].getBoundingClientRect(),dest=grid.getBoundingClientRect()
  let dot=document.createElement('span'),x=r.left+r.width/2,y=r.top+r.height*.55
  dot.className='shot';dot.textContent=d;dot.style.left=x-23+'px';dot.style.top=y-23+'px';mainEl.append(dot)
- dot.animate([{transform:'scale(.7)'},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?120:510,easing:'ease-in'}).finished.then(()=>dot.remove())
+ dot.animate([{transform:'scale(.1)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?100:300,delay:fast?20:215,fill:'backwards',easing:'ease-in'}).finished.then(()=>dot.remove())
 }
 
 function countTo(node,from,to,suffix,ms,prefix=''){
