@@ -196,3 +196,68 @@ main.resolving #status{font-size:clamp(11px,3.2vw,14px)}
  @keyframes flare{30%{filter:brightness(1.65);transform:translateY(-3px)}}
 }
 main.resolving #status{display:flex;justify-content:center;gap:4px;align-items:center}
+
+/* Rift Run XV */
+body{background:radial-gradient(ellipse at top,#233549,#070d18 74%);color:#f7eedb}
+main{background:linear-gradient(180deg,#1b293b,#0c1725 60%,#0b1420);box-shadow:0 0 75px #030810aa}
+main>header{padding-inline:6px}
+header strong{text-transform:uppercase;letter-spacing:.11em;font:700 clamp(13px,3.9vw,18px) Georgia;letter-spacing:.09em;color:#ffedc6}
+header button,footer button{border:1px solid #d4bb8560;background:linear-gradient(#192637dc,#0d1728e0);border-radius:8px;color:#f5e2b7}
+#party .foe.active{box-shadow:none;background:linear-gradient(transparent 63%,#e6aa4320);border-bottom:2px solid #ffdc86}
+#party .foe.active em{border:1px solid #ffda8b}
+.foe .rail{border:1px solid #171123;height:8px;background:#150e1f}
+.foe .rail i{background:linear-gradient(#ffb887,#fb5251 55%,#af3147)}
+main>#rule{background:linear-gradient(90deg,#0b1421,#1f2b38,#0b1421);border-block:1px solid #f8d39040;color:#ead9b6}
+#totals{margin:8px 4px 0}
+#totals span{border-radius:5px;border-color:#859db244;background:linear-gradient(#203244,#0b1523);font-size:clamp(9px,2.6vw,11px);letter-spacing:.07em}
+#totals b{font-family:Georgia,serif;font-size:24px}
+#grid{background:radial-gradient(ellipse,#28394c,#0c1523);border-radius:10px;box-shadow:0 0 19px rgba(254,181,76,var(--heat,0)),inset 0 0 0 1px #c9ac7466}
+#grid>div:not(.rock,.mine,.cutin){background:radial-gradient(circle,#070e1b 53%,#152336 70%,transparent 71%);margin:1%}
+#grid .gem{filter:drop-shadow(0 2px 1px #040915)}
+#grid .match .gem{filter:brightness(1.3) drop-shadow(0 0 4px #fff8be)}
+#grid .here .gem{width:86%;height:86%}
+#grid .launch,#grid.flight>div:not(.rock):not(.mine){outline:0;box-shadow:inset 0 0 0 1px #76f2ee80,inset 0 0 10px #7deefe26}
+#grid .here,#grid.flight>div.here:not(.rock):not(.mine){box-shadow:inset 0 0 0 2px #ffdf92,inset 0 0 10px #ffd47780,0 0 9px #ffde8966}
+#grid .pilot .face{border-color:#fff2cc}
+#clock{background:linear-gradient(90deg,#d38733,#ffe6a4)}
+footer{padding-inline:6px}
+#hp .rail{height:9px;background:#020916}
+#hp #bar{background:linear-gradient(#b1fff0,#34dbba 56%,#0da68d)}
+#timer{font-size:13px}
+#burst.ready,#begin{background:linear-gradient(175deg,#fff0af,#edbe6f 60%,#d99b45);color:#2d1e13;text-shadow:0 1px #fff5;border:1px solid #ffe7a9;box-shadow:inset 0 -2px #79451d66,0 2px 18px #e4b26328}
+#burst.ready small{color:#58351c}
+.lightDot{position:fixed;z-index:45;pointer-events:none;border-radius:50%;background:white;box-shadow:0 0 4px 2px currentColor,0 0 12px 3px currentColor}
+#grid .triumph{background:radial-gradient(ellipse,#131a2df5 27%,transparent 70%);border:0;box-shadow:none;padding:32px 65px;letter-spacing:.21em;text-shadow:0 2px 3px #000}
+#grid .triumph strong{font:italic bold 76px/.96 Georgia;text-shadow:0 0 22px #ffc275aa,0 3px 0 #9b551c}
+#modal{background:linear-gradient(145deg,#1a2b3e,#091322 84%);border:1px solid #c69f65aa;border-radius:15px;box-shadow:0 22px 90px #000b}
+#modal::backdrop{background:#050b14cf;backdrop-filter:blur(12px)}
+#modal:has(#lodge){padding:0;width:min(96vw,458px);max-height:97dvh;scrollbar-width:none}
+#lodge{padding:0 19px 18px}
+#vista{margin:0 -19px;isolation:isolate;height:clamp(228px,39dvh,345px);position:relative;overflow:hidden;padding:22px 20px;background:linear-gradient(160deg,#0b1426cc,transparent 60%),url(art/bg-snow.webp) center/cover}
+#vista:after{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(transparent 52%,#162537 100%),linear-gradient(90deg,#0e192d9c,transparent 62%)}
+#figure{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse closest-side at 70% 54%,var(--a),transparent)}
+#figure img{position:absolute;right:-4%;top:3%;width:76%;filter:drop-shadow(-6px 7px 13px #0c102877)}
+#figure.skylark img,#figure.duelist img{top:-8%}
+#vista small{color:#ffda92;letter-spacing:.18em;font:800 10px system-ui;letter-spacing:.16em;text-shadow:0 1px 3px #04101e}
+#vista h2{font:normal clamp(25px,7vw,34px)/1.02 Georgia;max-width:48%;text-shadow:0 1px 5px #0d182e}
+#legend{position:absolute;bottom:14px;text-shadow:0 3px 9px #07101c}
+#legend h3{margin:0;color:#fff3d4;font:normal clamp(36px,10vw,49px)/1.05 Georgia}
+#legend small{text-transform:uppercase}
+#lodge nav{display:flex;gap:9px;margin:2px 0 12px}
+#lodge .choice{flex:1;min-width:0;margin:0;padding:0;aspect-ratio:1;border-radius:10px;border:1px solid #697b8f;overflow:hidden;opacity:.72;transition:opacity .2s}
+#lodge .choice[aria-pressed=true]{border:2px solid #ffe7ac;box-shadow:0 0 0 2px #91602f,0 0 15px #fdce7440;opacity:1}
+.choice .face{height:100%}
+.choice .face img{transform:scale(1.6);transform-origin:50% 6%}
+.choice .duelist img,.choice .skylark img{transform-origin:50% 31%}
+#abilities span{border-top:1px solid #f6cd7f28;padding:10px 0;font-size:14px;line-height:1.4;color:#e1e8f4}
+#abilities strong{color:#efca88}
+#abilities span:last-child strong{color:#d4adff}
+#begin{text-align:center;font-size:16px;border-radius:9px}
+@media(max-height:730px){
+ #abilities span{padding:6px 0;font-size:13px}
+ #vista{height:218px;padding-top:12px}
+ #figure img{width:62%}
+ #lodge nav{margin-bottom:8px}
+ #begin{margin-top:4px}
+}
+#totals b{text-transform:none}

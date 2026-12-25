@@ -24,3 +24,28 @@ function cutin(k,title){
  let e=document.createElement('div');e.className='cutin '+hunters[k];e.innerHTML='<img src="./art/hunter-'+hunters[k]+'.webp" alt=""><b>'+title+'</b>';grid.append(e)
  e.animate(reduced?[{opacity:1},{opacity:1,offset:.8},{opacity:0}]:[{transform:'translateX(-100%)'},{transform:'none',offset:.22},{transform:'translateX(2%)',offset:.75},{transform:'translateX(105%)'}],{duration:850,easing:'ease-out'}).finished.then(()=>e.remove())
 }
+
+// One reusable jewel per power keeps the drag path light.
+icons[4]='M17 12H43V16H41V20Q41 26 34 30Q41 34 41 40V44H43V48H17V44H19V40Q19 34 26 30Q19 26 19 20V16H17Z M23 16V20Q23 24 30 28Q37 24 37 20V16Z M23 44H37V40Q37 36 30 32Q23 36 23 40Z M24 43L30 38L36 43Z M25 21H35L30 25Z'
+const cuts=[
+ ['#ffb77b','#f44232','#9e1133','#ff6c37'],
+ ['#8df6ff','#308ff8','#1a3399','#4ed2ff'],
+ ['#99ffe4','#08be8a','#005463','#21ffc0'],
+ ['#f4bfff','#ac57f9','#5311a4','#c089ff'],
+ ['#fff496','#ffad17','#ae4107','#ffd950']
+]
+const jewels=document.createElementNS('http://www.w3.org/2000/svg','svg')
+jewels.style.cssText='position:absolute;width:0;height:0;pointer-events:none'
+jewels.setAttribute('aria-hidden','true')
+jewels.innerHTML='<defs>'+cuts.map(([light,body,edge,rim],k)=>{
+ gems[k]='<svg class="gem" viewBox="0 0 60 60" role="img" aria-label="'+['Strike','Guard','Storm','Mana','Time'][k]+'"><use href="#orb'+k+'"/></svg>'
+ return `<radialGradient id="tone${k}" cx=".42" cy=".22" r=".8"><stop stop-color="${light}"/><stop offset=".49" stop-color="${body}"/><stop offset=".87" stop-color="${edge}"/><stop offset="1" stop-color="${rim}"/></radialGradient>
+ <g id="orb${k}"><circle cx="30" cy="31" r="27" stroke="#060d19" stroke-width="2" fill="${edge}"/>
+ <circle cx="30" cy="29" r="26" fill="url(#tone${k})" stroke="${light}" stroke-width="1.15"/>
+ <path d="M7 24Q10 6 30 5Q46 5 52 19Q31 11 7 24" fill="#fff" opacity=".26"/>
+ <path d="M12 16Q16 10 24 9" stroke="#fff" stroke-linecap="round" stroke-width="2.6" opacity=".85"/>
+ <path d="M16 47Q30 57 45 46" stroke="${light}" stroke-width="1.6" fill="none" opacity=".68"/>
+ <g transform="translate(4.5 3.7) scale(.85)" fill-rule="evenodd"><path d="${icons[k]}" transform="translate(0 2)" fill="${edge}" stroke="${edge}" stroke-width="2.6"/><path d="${icons[k]}" fill="#fffce3" stroke="#fff" stroke-width=".65"/></g>
+ <circle cx="48" cy="18" r="1.7" fill="#fff" opacity=".7"/></g>`
+}).join('')+'</defs>'
+document.body.prepend(jewels)
