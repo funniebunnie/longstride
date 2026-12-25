@@ -24,6 +24,17 @@ function drawHit(i,type){
  art.setAttribute('class','effect');art.setAttribute('viewBox','0 0 120 150');art.setAttribute('preserveAspectRatio','none')
  art.style.left=x-w/2+'px';art.style.width=w+'px';art.style.color=combatColors[type]
  let d=['M109 23 Q90 74 7 122 Q78 63 109 23Z M95 60 Q66 109 18 125Z','M71 0 L28 62 L54 58 L28 137 L92 42 L67 48 L88 0Z M44 63 L17 91 L33 88 L9 121 L47 84 L30 87Z','M63 12 L50 40 L64 42 L49 73 L69 49 L61 44 L77 15Z M58 46 L32 35 L9 48 L33 39Z M65 44 L98 34 L108 14 L94 30Z'][type]
+ if(!reduced&&!fast){
+   const flash=document.createElement('span')
+   flash.className='shock'
+   flash.style.color=combatColors[type]
+   flash.style.left=x+'px'
+   $('scene').append(flash)
+   setTimeout(()=>flash.remove(),450)
+   const sprite=$('party').children[i].querySelector('.mon')
+   sprite.classList.add('struck')
+   setTimeout(()=>sprite.classList.remove('struck'),300)
+ }
  art.innerHTML='<path d="'+d+'" fill="white" stroke="currentColor" stroke-width="2"/>'
  $('scene').append(art)
  let start=type===0?'inset(0 0 100% 100%)':'inset(0 0 100% 0)'
@@ -42,7 +53,7 @@ function launch(i,d){
  let r=$('party').children[i].getBoundingClientRect(),dest=grid.getBoundingClientRect()
  let dot=document.createElement('span'),x=r.left+r.width/2,y=r.top+r.height*.55
  dot.className='shot';dot.textContent=d;dot.style.left=x-23+'px';dot.style.top=y-23+'px';mainEl.append(dot)
- dot.animate([{transform:'scale(.1)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?100:300,delay:fast?20:215,fill:'backwards',easing:'ease-in'}).finished.then(()=>dot.remove())
+ dot.animate([{transform:'scale(.1)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?100:300,delay:fast?20:265,fill:'backwards',easing:'ease-in'}).finished.then(()=>dot.remove())
 }
 
 function countTo(node,from,to,suffix,ms,prefix=''){
