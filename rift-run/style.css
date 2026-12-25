@@ -101,6 +101,29 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 @media(max-height:820px){#scene{height:clamp(135px,23dvh,190px)}#totals{height:46px}#totals b{line-height:23px}#status{height:29px}footer button{padding:5px}}
 @media(max-width:370px){#health,#timer,#hint,#tip.flytip{font-size:11px}#burst{padding:3px 5px}}
 
+#gravity:not([hidden]){display:flex;justify-content:space-between;align-items:center;color:#a5f8ff;background:linear-gradient(105deg,#1b455c,#302653);border:1px solid #598ca8;padding:4px 10px;border-radius:9px;overflow:hidden;font-size:12px}
+#gravity b{text-transform:uppercase;letter-spacing:.5px}
+#gravity span{color:#f3d3ff}
+#gravity i{font:900 17px system-ui;animation:current 1.1s infinite;text-shadow:0 0 9px #78e5ff}
+@keyframes current{0%{translate:calc(-1 * var(--gx)) calc(-1 * var(--gy));opacity:.2}50%{opacity:1}100%{translate:var(--gx) var(--gy);opacity:.2}}
+#totals b{font-variant-numeric:tabular-nums}
+#totals .lit small{animation:gain .32s ease-out}
+@keyframes gain{from{scale:.6;opacity:.3}55%{scale:1.3}to{scale:1;opacity:1}}
+#party .foe.dead{pointer-events:none;opacity:1;filter:none;animation:vanish .84s both}
+@keyframes vanish{0%,25%{opacity:1}35%{filter:brightness(4) saturate(0);scale:1.06}100%{opacity:0;filter:blur(6px);scale:.38;translate:0 -12%}}
+.shard{position:absolute;width:7px;height:11px;clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%);pointer-events:none;z-index:9}
+#scene .number b{font-variant-numeric:tabular-nums}
+#modal .relic{--hue:#b3dcf6;display:flex;gap:12px;align-items:center;position:relative;border:1px solid var(--hue);background:linear-gradient(105deg,color-mix(in srgb,var(--hue) 14%,#10192e),#15223c);min-height:90px;overflow:hidden}
+#modal .relic.uncommon{--hue:#68efba}
+#modal .relic.rare{--hue:#ffd374;box-shadow:0 0 16px #ffba3b26}
+#modal .relic i{color:var(--hue);font:28px Georgia;flex:0 0 44px;text-align:center;line-height:44px;border-radius:50%;border:1px solid;box-shadow:inset 0 0 13px #fff2}
+#modal .relic b{color:white;display:block;font-size:16px}
+#modal .relic small{color:var(--hue);letter-spacing:2px;text-transform:uppercase;font-size:10px}
+#modal .relic:disabled{opacity:1}
+#modal .relic:not(.revealed){border-color:#626a9c;background:repeating-linear-gradient(45deg,#232d50 0 10px,#273355 10px 20px);box-shadow:none}
+#modal .relic:not(.revealed)>*{visibility:hidden}
+#modal .relic:not(.revealed):after{content:'✧';position:absolute;inset:0;display:grid;place-items:center;color:#ffdb87;font-size:36px}
+@media(prefers-reduced-motion:reduce){#gravity i,#party .foe.dead,#totals .lit small{animation:none}}
 
 /* Character art */
 .foe{z-index:1}.foe.active{z-index:2}

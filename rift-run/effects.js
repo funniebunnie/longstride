@@ -12,9 +12,12 @@ function center(i){
 function popup(i,t,c,label=''){
  if(t[0]==='+')pose(i,'cast',800)
  let tag=document.createElement('span')
- tag.className='number';tag.innerHTML=(label?'<small>'+label+'</small>':'')+t
+ tag.className='number';tag.innerHTML=(label?'<small>'+label+'</small>':'')+'<b></b>'
+ let value=tag.querySelector('b')
+ if(/^−[0-9]+ HP$/.test(t))countTo(value,0,parseInt(t.slice(1)),' HP',340,'−')
+ else value.textContent=t
  tag.style.color=c;tag.style.left=center(i).x+'px';$('scene').append(tag)
- if(!reduced)tag.animate([{top:'52%',opacity:0},{top:'39%',opacity:1},{top:'43%'}],fast?85:320)
+ if(!reduced)tag.animate([{top:'53%',opacity:0,scale:'.6'},{top:'40%',opacity:1,scale:'1.08',offset:.45},{top:'43%',scale:'1',boxShadow:'0 0 20px '+c,offset:.7},{top:'43%',scale:'1'}],fast?120:590)
 }
 function drawHit(i,type){
  if(type<2)pose(i,'hurt',460)
@@ -41,4 +44,34 @@ function launch(i,d){
  let dot=document.createElement('span'),x=r.left+r.width/2,y=r.top+r.height*.55
  dot.className='shot';dot.textContent=d;dot.style.left=x-23+'px';dot.style.top=y-23+'px';mainEl.append(dot)
  dot.animate([{transform:'scale(.7)'},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?120:510,easing:'ease-in'}).finished.then(()=>dot.remove())
+}
+
+function countTo(node,from,to,suffix,ms,prefix=''){
+ cancelAnimationFrame(node.countFrame)
+ function set(x){node.textContent=prefix+x+suffix}
+ if(!ms||fast||reduced||from===to){set(to);return}
+ const start=performance.now()
+ function tick(now){
+   let p=Math.min(1,Math.max(0,(now-start)/ms))
+   set(Math.round(from+(to-from)*(1-(1-p)**2)))
+   if(p<1)node.countFrame=requestAnimationFrame(tick)
+ }
+ tick(start)
+}
+async function dissolve(i){
+ const btn=$('party').children[i],scene=$('scene')
+ if(!reduced){
+   const {x,w}=center(i),time=fast?240:850
+   const shards=range(18).map(j=>{
+     let piece=document.createElement('i')
+     piece.className='shard'
+     piece.style.left=x+'px';piece.style.top='48%'
+     piece.style.background=['#ffd888','#fff7df','#ff805c','#d994ff'][j%4]
+     scene.append(piece)
+     let dx=Math.cos(j*2.4)*w*(.18+j%4*.08),dy=Math.sin(j*2.4)*58
+     return piece.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.25},{opacity:0,transform:'translate('+dx+'px,'+(dy-26)+'px) rotate(250deg) scale(.35)'}],{duration:time*.78,delay:time*.22,fill:'both'}).finished.then(()=>piece.remove())
+   })
+   await Promise.all(shards)
+ }
+ btn.style.visibility='hidden'
 }
