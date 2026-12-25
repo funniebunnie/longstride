@@ -173,3 +173,26 @@ main>#status,.resolving main>#status,main.resolving>#status{height:32px}
 .foe:only-child .mon{inset:-3px -4% 20px}
 .foe:only-child em{left:10px;top:6px;font-size:15px}
 main:has(#gravity:not([hidden]))>#rule{display:none}
+/* Phase focus and turn receipt */
+#totals span{background:linear-gradient(155deg,#25334c,#10182c 72%);transition:opacity .14s,background .15s,box-shadow .2s;isolation:isolate}
+#totals span:before{content:"";position:absolute;inset:0 19% auto;height:2px;background:currentColor;box-shadow:0 0 8px;opacity:.72}
+#totals .quiet{opacity:.5}
+#totals .firing{z-index:5;background:linear-gradient(160deg,color-mix(in srgb,currentColor 28%,#11192f),#10182c);box-shadow:0 0 17px color-mix(in srgb,currentColor 40%,transparent),inset 0 0 14px #ffffff20}
+#totals .firing b{transform:scale(1.28);text-shadow:0 0 11px currentColor}
+#totals span[data-echo]:after{content:attr(data-echo);position:absolute;top:-8px;right:-2px;background:#392956;color:#f5d4ff;box-shadow:0 1px 5px #05091b;border:1px solid #c99aff90;border-radius:8px;font:800 10px/13px system-ui;padding:0 3px}
+#totals span[data-echo]{padding-top:6px}
+#totals span[data-echo] b{line-height:22px}
+#totals span[data-echo] small{left:20%}
+#grid .resonance{border-color:#eabaff;color:#edcaff;background:radial-gradient(ellipse at top,#392654,#0b1329 78%);font:800 clamp(16px,4vw,20px) system-ui;font-variant-numeric:tabular-nums}
+.resonance div{display:flex;align-items:center;gap:12px;margin:5px 0}
+.resonance div span{width:60px;text-align:left;font-size:14px}
+.resonance div b{font-size:1.25em}
+main.resolving #status{font-size:clamp(11px,3.2vw,14px)}
+#status b{font-size:1.18em;text-shadow:0 0 14px currentColor}
+#party .acting{border-color:#ff966e;box-shadow:inset 0 0 35px #ff6a4545}
+#party .acting em{background:#ad3430;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+ #totals .firing{animation:flare .42s ease-out}
+ @keyframes flare{30%{filter:brightness(1.65);transform:translateY(-3px)}}
+}
+main.resolving #status{display:flex;justify-content:center;gap:4px;align-items:center}
