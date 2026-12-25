@@ -61,17 +61,49 @@ function countTo(node,from,to,suffix,ms,prefix=''){
 async function dissolve(i){
  const btn=$('party').children[i],scene=$('scene')
  if(!reduced){
-   const {x,w}=center(i),time=fast?240:850
+   const {x,w}=center(i),time=fast?700:1750
+   pose(i,'die')
    const shards=range(18).map(j=>{
      let piece=document.createElement('i')
      piece.className='shard'
-     piece.style.left=x+'px';piece.style.top='48%'
+     piece.style.left=x+'px';piece.style.top='62%'
      piece.style.background=['#ffd888','#fff7df','#ff805c','#d994ff'][j%4]
      scene.append(piece)
      let dx=Math.cos(j*2.4)*w*(.18+j%4*.08),dy=Math.sin(j*2.4)*58
-     return piece.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.25},{opacity:0,transform:'translate('+dx+'px,'+(dy-26)+'px) rotate(250deg) scale(.35)'}],{duration:time*.78,delay:time*.22,fill:'both'}).finished.then(()=>piece.remove())
+     return piece.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.25},{opacity:0,transform:'translate('+dx+'px,'+(dy-26)+'px) rotate(250deg) scale(.35)'}],{duration:time*.42,delay:time*.56,fill:'both'}).finished.then(()=>piece.remove())
    })
    await Promise.all(shards)
  }
  btn.style.visibility='hidden'
+}
+
+function lightDot(color,size,x,y,frames,ms,delay=0){
+ const dot=document.createElement('i')
+ dot.className='lightDot'
+ dot.style.cssText='color:'+color+';width:'+size+'px;height:'+size+'px;left:'+x+'px;top:'+y+'px'
+ document.body.append(dot)
+ dot.animate(frames,{duration:ms,delay,fill:'both',easing:'ease-in-out'}).finished.then(()=>dot.remove())
+}
+function collectLight(q,k,count,ms){
+ if(reduced||fast)return
+ mainEl.style.setProperty('--heat',Math.min(1,count/8))
+ const lane=[0,3,1,4,2][k],dest=(k===8?$('status'):$('totals').children[lane]).getBoundingClientRect()
+ const color=combatColors[lane]||'#ffd3ff'
+ const r=grid.getBoundingClientRect()
+ q.forEach((idx,j)=>{
+  const x=r.left+(X(idx)+.5)*r.width/6,y=r.top+(Y(idx)+.5)*r.height/5
+  const dx=dest.left+dest.width/2-x,dy=dest.top+dest.height/2-y
+  const arc=j%2?30:-30
+  lightDot(color,6+Math.min(4,count/2),x,y,[{opacity:0,scale:.2},{opacity:1,scale:1,offset:.14},{transform:'translate('+(dx*.44+arc)+'px,'+dy*.54+'px)',offset:.5},{transform:'translate('+dx+'px,'+dy+'px)',opacity:1,scale:.7,offset:.92},{transform:'translate('+dx+'px,'+dy+'px)',opacity:0,scale:2}],Math.max(170,ms*.75),j*ms*.37/q.length)
+ })
+}
+function burstLight(i,storm,count){
+ if(reduced||fast)return
+ const r=$('party').children[i].getBoundingClientRect()
+ const color=combatColors[storm?1:0]
+ for(let j=0;j<Math.min(20,5+count*2);j++){
+   const rad=j*2.4,d=(28+Math.random()*r.width*.4)
+   lightDot(color,2+Math.random()*3,r.left+r.width*.5,r.top+r.height*.54,[{opacity:0},{opacity:1,offset:.12},{transform:'translate('+Math.cos(rad)*d+'px,'+Math.sin(rad)*d+'px)',opacity:0}],320+Math.random()*220,65)
+ }
+ if(count>=5&&(!storm||i===team.findIndex(e=>e.hp)||i===0))$('party').animate([{scale:1},{scale:1.046,offset:.27},{scale:1.046,offset:.42},{scale:1}],375)
 }
