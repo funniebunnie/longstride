@@ -79,7 +79,6 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 #totals span{position:relative;padding-top:3px;line-height:15px;font-weight:800;font-size:clamp(10px,2.7vw,12px);text-transform:uppercase}
 #totals b{font-size:clamp(19px,5.6vw,25px);line-height:28px;font-variant-numeric:tabular-nums}
 #totals .lit{box-shadow:inset 0 0 16px #ffffff24,0 0 9px #adc7ff26;z-index:4}
-#totals small{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:bold 16px system-ui;color:white;background:#15213a;border:1px solid currentColor;border-radius:8px;padding:0 5px;z-index:4}
 #scene .number{top:43%;font-size:clamp(15px,4.6vw,23px);text-align:center;padding:5px 8px;line-height:1.1;box-shadow:0 3px 16px #111a;border:1px solid currentColor}
 #scene .number small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;color:white}
 #scene svg.effect{position:absolute;z-index:8;top:0;pointer-events:none;filter:drop-shadow(0 0 6px currentColor)}
@@ -108,7 +107,6 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 @keyframes current{0%{translate:calc(-1 * var(--gx)) calc(-1 * var(--gy));opacity:.2}50%{opacity:1}100%{translate:var(--gx) var(--gy);opacity:.2}}
 #totals b{font-variant-numeric:tabular-nums}
 #totals .lit small{animation:gain .32s ease-out}
-@keyframes gain{from{scale:.6;opacity:.3}55%{scale:1.3}to{scale:1;opacity:1}}
 #party .foe.dead{pointer-events:none;opacity:1;filter:none;box-shadow:none;background:none}#party .foe.dead>:is(em,b,.rail){opacity:0;transition:opacity .4s}
 .shard{position:absolute;width:7px;height:11px;clip-path:polygon(50% 0,100% 45%,50% 100%,0 55%);pointer-events:none;z-index:9}
 #scene .number b{font-variant-numeric:tabular-nums}
@@ -163,25 +161,19 @@ main>#rule.danger{background:#633046}
 #tip,#log{height:19px;padding:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:19px}
 #party{padding:calc(50px + env(safe-area-inset-top)) 4px 0;gap:0;background:linear-gradient(transparent 62%,#10172cf2 97%)}
 .foe{justify-content:flex-end;padding:0 0 5px;max-width:none}
-.foe em{position:absolute;top:0;box-shadow:0 1px 6px #0008}
 .foe .mon{position:absolute;inset:-2px -9% 27px;width:auto;flex:none}
 .foe:only-child .mon{inset:-34px -4% 20px}
 @media(max-width:380px){header{font-size:clamp(13px,4vw,16px)}header button{padding:7px 9px;font-size:12px}}
 main>#status,.resolving main>#status,main.resolving>#status{height:32px}
 /* Keep a lone boss's face clear of buttons and tags. */
 .foe:only-child .mon{inset:-3px -4% 20px}
-.foe:only-child em{left:10px;top:6px;font-size:15px}
 main:has(#gravity:not([hidden]))>#rule{display:none}
 /* Phase focus and turn receipt */
 #totals span{background:linear-gradient(155deg,#25334c,#10182c 72%);transition:opacity .14s,background .15s,box-shadow .2s;isolation:isolate}
 #totals span:before{content:"";position:absolute;inset:0 19% auto;height:2px;background:currentColor;box-shadow:0 0 8px;opacity:.72}
 #totals .quiet{opacity:.5}
 #totals .firing{z-index:5;background:linear-gradient(160deg,color-mix(in srgb,currentColor 28%,#11192f),#10182c);box-shadow:0 0 17px color-mix(in srgb,currentColor 40%,transparent),inset 0 0 14px #ffffff20}
-#totals .firing b{transform:scale(1.28);text-shadow:0 0 11px currentColor}
-#totals span[data-echo]:after{content:attr(data-echo);position:absolute;top:-8px;right:-2px;background:#392956;color:#f5d4ff;box-shadow:0 1px 5px #05091b;border:1px solid #c99aff90;border-radius:8px;font:800 10px/13px system-ui;padding:0 3px}
-#totals span[data-echo]{padding-top:6px}
-#totals span[data-echo] b{line-height:22px}
-#totals span[data-echo] small{left:20%}
+#totals .firing b{transform:scale(1.08);text-shadow:0 0 11px currentColor}
 #grid .resonance{border-color:#eabaff;color:#edcaff;background:radial-gradient(ellipse at top,#392654,#0b1329 78%);font:800 clamp(16px,4vw,20px) system-ui;font-variant-numeric:tabular-nums}
 .resonance div{display:flex;align-items:center;gap:12px;margin:5px 0}
 .resonance div span{width:60px;text-align:left;font-size:14px}
@@ -260,3 +252,21 @@ footer{padding-inline:6px}
  #begin{margin-top:4px}
 }
 #totals b{text-transform:none}
+/* Intent stays with the nameplate, below the monster's face. */
+#party .foe em{position:relative;top:auto;flex:none;margin:0 0 2px;padding:2px 7px;line-height:15px;box-shadow:0 1px 5px #0009;border:1px solid #ffdda759}
+#party .foe:only-child em{font-size:13px}
+#totals span{display:grid;grid-template-rows:14px 1fr;align-items:center;justify-items:center;padding:2px 0;min-width:0;overflow:hidden}
+#totals span i{font-style:normal;line-height:14px;letter-spacing:.02em;white-space:nowrap}
+#totals b{font-size:clamp(16px,5vw,21px);line-height:1;letter-spacing:0;white-space:nowrap}
+#totals small,#totals span[data-echo] i:after{display:inline-block;margin-left:3px;font:800 10px/12px system-ui;letter-spacing:0;color:#fff}
+#totals span[data-echo] i:after{content:var(--echoText);color:#efc7ff}
+#totals span[data-echo] small{display:none}
+@keyframes gain{from{opacity:.3;scale:.8}to{opacity:1;scale:1}}
+@media(max-width:380px){#totals span i,#totals small,#totals span[data-echo] i:after{font-size:9px;letter-spacing:0}}
+#totals span{container-type:inline-size;grid-template-columns:minmax(0,1fr)}
+#totals span i:has(small),#totals span[data-echo] i{font-size:clamp(8px,14.5cqw,11px);letter-spacing:0}
+#totals span i small,#totals span[data-echo] i:after{font-size:clamp(8px,14cqw,10px);margin-left:1px}
+/* Monsters stand above the intent, so low faces (Weaver, Dunestinger) stay visible. */
+.foe .mon{inset:-6px -9% 43px}
+.foe:only-child .mon{inset:-6px -4% 38px}
+@media(max-height:700px){#party .foe em{margin-bottom:0;padding:0 6px;line-height:14px}.foe .mon{inset:-8px -9% 45px}.foe:only-child .mon{inset:-6px -4% 40px}}
