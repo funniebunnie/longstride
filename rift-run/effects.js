@@ -10,6 +10,7 @@ function center(i){
  return {x:r.left+r.width/2-s.left,w:r.width}
 }
 function popup(i,t,c,label=''){
+ if(t[0]==='+')pose(i,'cast',800)
  let tag=document.createElement('span')
  tag.className='number';tag.innerHTML=(label?'<small>'+label+'</small>':'')+'<b></b>'
  let value=tag.querySelector('b')
@@ -19,6 +20,7 @@ function popup(i,t,c,label=''){
  if(!reduced)tag.animate([{top:'53%',opacity:0,scale:'.6'},{top:'40%',opacity:1,scale:'1.08',offset:.45},{top:'43%',scale:'1',boxShadow:'0 0 20px '+c,offset:.7},{top:'43%',scale:'1'}],fast?120:590)
 }
 function drawHit(i,type){
+ if(type<2)pose(i,'hurt',460)
  let {x,w}=center(i),art=document.createElementNS('http://www.w3.org/2000/svg','svg')
  art.setAttribute('class','effect');art.setAttribute('viewBox','0 0 120 150');art.setAttribute('preserveAspectRatio','none')
  art.style.left=x-w/2+'px';art.style.width=w+'px';art.style.color=combatColors[type]
@@ -36,11 +38,12 @@ function shieldCard(head,text,guarded){
  if(!reduced)tag.animate([{scale:'.87',opacity:.3},{scale:'1.04'},{scale:'1'}],290)
 }
 function launch(i,d){
+ if(d)pose(i,'attack',640)
  if(!d||reduced)return
  let r=$('party').children[i].getBoundingClientRect(),dest=grid.getBoundingClientRect()
  let dot=document.createElement('span'),x=r.left+r.width/2,y=r.top+r.height*.55
  dot.className='shot';dot.textContent=d;dot.style.left=x-23+'px';dot.style.top=y-23+'px';mainEl.append(dot)
- dot.animate([{transform:'scale(.7)'},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?120:510,easing:'ease-in'}).finished.then(()=>dot.remove())
+ dot.animate([{transform:'scale(.1)',opacity:0},{opacity:1,offset:.12},{transform:'translate('+(dest.left+dest.width*.5-x)+'px,'+(dest.top+dest.height*.52-y)+'px) scale(1.15)'}],{duration:fast?100:300,delay:fast?20:215,fill:'backwards',easing:'ease-in'}).finished.then(()=>dot.remove())
 }
 
 function countTo(node,from,to,suffix,ms,prefix=''){

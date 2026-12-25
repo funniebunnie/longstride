@@ -35,14 +35,10 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 #grid .here{box-shadow:inset 0 0 0 3px #fff5b5,0 0 9px #ffdb79;z-index:2}
 #grid .here .gem{width:82%;height:82%;right:0;top:1%}
 #grid .pilot{position:absolute;bottom:-5%;left:-4%;width:56%;height:56%;pointer-events:none;filter:drop-shadow(0 2px 1px #090a17);z-index:5}
-#grid .pilot svg{width:100%;height:100%;left:0;top:0}
-#grid .pilot.fly{width:76%;height:48%;bottom:0;left:-8%}
-#grid .pilot.shift{filter:hue-rotate(212deg) drop-shadow(0 2px 1px #090a17)}
 #grid .here.changing{outline:2px solid #efb6ff;background:#9251bf}
 #rule{min-height:25px;color:#ffdd97}
 #rule.danger{background:#633046;color:white}
 #modal .pick{display:flex;align-items:center;gap:12px}
-#modal .pick svg{width:57px;flex-shrink:0}
 #modal .pick span{font-size:13px;line-height:1.35;margin-top:5px}
 #modal .pick strong{color:#8ff2d8;font-weight:800}
 #modal .pick span+span strong{color:#d4b1ff}
@@ -52,13 +48,9 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 @media(max-width:450px),(max-height:760px){
  #modal:has(.pick){padding:14px}
  #modal .pick{padding:10px;gap:9px}
- #modal .pick svg{width:40px}
 }
 #modal .pick b{font-size:17px}
 #modal .pick:hover{border-color:#ffdc8e}
-#modal .pick:nth-of-type(3) svg{filter:hue-rotate(212deg)}
-#modal .pick:nth-of-type(4) svg,#grid .pilot.duel svg{filter:hue-rotate(-40deg)}
-#modal .pick:nth-of-type(5) svg,#grid .pilot.storm svg{filter:hue-rotate(120deg)}
 #modal .pick span+span strong{color:#ffd88d}
 #modal .pick span:last-child strong{color:#d4b1ff}
 #modal .pick span+span{border:0;padding:0}
@@ -114,7 +106,6 @@ main{width:min(96vw,482px,max(296px,100dvh - 370px))}
 #gravity span{color:#f3d3ff}
 #gravity i{font:900 17px system-ui;animation:current 1.1s infinite;text-shadow:0 0 9px #78e5ff}
 @keyframes current{0%{translate:calc(-1 * var(--gx)) calc(-1 * var(--gy));opacity:.2}50%{opacity:1}100%{translate:var(--gx) var(--gy);opacity:.2}}
-main:has(#gravity:not([hidden])) #scene{height:clamp(110px,calc(26dvh - 34px),216px)}
 #totals b{font-variant-numeric:tabular-nums}
 #totals .lit small{animation:gain .32s ease-out}
 @keyframes gain{from{scale:.6;opacity:.3}55%{scale:1.3}to{scale:1;opacity:1}}
@@ -133,3 +124,52 @@ main:has(#gravity:not([hidden])) #scene{height:clamp(110px,calc(26dvh - 34px),21
 #modal .relic:not(.revealed)>*{visibility:hidden}
 #modal .relic:not(.revealed):after{content:'✧';position:absolute;inset:0;display:grid;place-items:center;color:#ffdb87;font-size:36px}
 @media(prefers-reduced-motion:reduce){#gravity i,#party .foe.dead,#totals .lit small{animation:none}}
+
+/* Character art */
+.foe{z-index:1}.foe.active{z-index:2}
+.foe em{z-index:3;position:relative}
+.foe .mon canvas{position:absolute;width:170%;height:142%;left:-35%;bottom:-12%;pointer-events:none}
+.foe b{position:relative;z-index:2;text-shadow:0 0 3px #0b0716,0 1px 2px #0b0716,0 0 8px #0b0716}
+#party{background:linear-gradient(#18152c40,transparent 34%,transparent 55%,#10172ce8 99%)}
+.face{display:block;overflow:hidden;background:radial-gradient(circle at 50% 30%,var(--a),var(--b))}
+.face img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none}
+.commander{--a:#f0a35a;--b:#7c3526}.skylark{--a:#a5e6ff;--b:#2766a8}.shifter{--a:#d9b8ff;--b:#5a34a0}.duelist{--a:#ffb09a;--b:#8f2f3c}.tempest{--a:#a4f2c6;--b:#1f7560}
+#grid .pilot,#grid .pilot.fly{width:64%;height:64%;left:-6%;bottom:-3%;filter:drop-shadow(0 2px 2px #090a17)}
+#grid .pilot .face{width:100%;height:100%;border-radius:50%;border:2px solid #fff}
+#grid .pilot .face{position:relative}
+#grid .pilot .face img{position:absolute;height:auto;object-fit:fill;width:var(--fw,250%);left:var(--fx);top:var(--fy,-8%)}
+#grid .commander{--fx:-58%;--fy:-4%}#grid .skylark{--fx:-38%;--fy:-32%}#grid .shifter{--fx:-66%;--fy:-4%}#grid .duelist{--fx:-76%;--fy:-32%}#grid .tempest{--fx:-76%;--fy:0%}
+#grid.flight .fly{filter:drop-shadow(0 0 5px cyan);scale:1.08}
+#modal .pick{padding:0 10px 0 0;gap:10px;overflow:hidden;align-items:stretch}
+#modal .pick .face{width:92px;flex:none;margin:0}
+#modal .pick>div{padding:9px 0}
+#modal .pick .face img{min-height:112px}
+.cutin{position:absolute!important;inset:22% 0 auto 0;height:56%;z-index:12;pointer-events:none;overflow:hidden;display:flex!important;align-items:center;gap:4%;margin:0!important;border-radius:0!important;background:linear-gradient(100deg,var(--b),var(--a))!important;border-block:3px solid #fff}
+.cutin img{height:175%;align-self:flex-start;margin:-1% 0 0 2%}
+.cutin b{font:italic 900 clamp(26px,9vw,42px) Georgia;color:#fff;text-shadow:0 3px 0 #0009,0 0 16px #0007}
+#scene .number{background:none;border:0;box-shadow:none;font-size:clamp(24px,7.6vw,36px);-webkit-text-stroke:5px #0d1228;paint-order:stroke fill;text-shadow:0 3px 8px #000a}
+#scene .number small{-webkit-text-stroke:3px #0d1228;paint-order:stroke fill;margin:0;font-size:11px}
+
+/* The battlefield reaches from the top of the screen to the board, and monsters fill it. */
+main{display:flex;flex-direction:column;height:min(100dvh,940px);padding:0 0 calc(4px + env(safe-area-inset-bottom))}
+main>*{flex:none}
+main>header{position:relative;z-index:12;height:calc(46px + env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top));text-shadow:0 1px 3px #0a1021,0 0 10px #0a1021}
+header button{background:#1c2842d9;white-space:nowrap}
+main>#scene{flex:1 1 0;height:auto;min-height:170px;margin-top:calc(-46px - env(safe-area-inset-top));border-radius:0}
+#scene:before{content:"";position:absolute;inset:0 0 auto;height:78px;background:linear-gradient(#0a1021d9,transparent);z-index:-1}
+@media(max-width:502px){main>#scene,main>#rule{margin-inline:calc(50% - 50vw)}}
+main>#rule{position:relative;z-index:3;min-height:0;margin-top:-1px;padding:3px 8px 4px;background:#10172c;border-radius:0}
+main>#rule.danger{background:#633046}
+#grid{margin:5px 0 7px}
+#tip,#log{height:19px;padding:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:19px}
+#party{padding:calc(50px + env(safe-area-inset-top)) 4px 0;gap:0;background:linear-gradient(transparent 62%,#10172cf2 97%)}
+.foe{justify-content:flex-end;padding:0 0 5px;max-width:none}
+.foe em{position:absolute;top:0;box-shadow:0 1px 6px #0008}
+.foe .mon{position:absolute;inset:-2px -9% 27px;width:auto;flex:none}
+.foe:only-child .mon{inset:-34px -4% 20px}
+@media(max-width:380px){header{font-size:clamp(13px,4vw,16px)}header button{padding:7px 9px;font-size:12px}}
+main>#status,.resolving main>#status,main.resolving>#status{height:32px}
+/* Keep a lone boss's face clear of buttons and tags. */
+.foe:only-child .mon{inset:-3px -4% 20px}
+.foe:only-child em{left:10px;top:6px;font-size:15px}
+main:has(#gravity:not([hidden]))>#rule{display:none}
