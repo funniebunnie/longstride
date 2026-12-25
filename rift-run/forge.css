@@ -174,3 +174,27 @@ main.resolving #status{color:#e1bfa1;font-size:12px}
 @media(max-height:820px){#totals .firing b{font-size:27px}}
 @media(max-height:700px){#totals .firing b{font-size:23px}}
 .full[data-frame=idle] .strip{background-image:var(--idle);background-size:1200% 100%;animation-timing-function:steps(12,jump-none);width:min(94cqw,calc(var(--side)*.93cqh))}
+
+/* Treasure vault */
+#modal:has(.vault){width:min(95vw,426px);padding:0 12px 14px;max-height:97dvh;overflow-x:hidden;scrollbar-width:none;overflow-anchor:none;background:radial-gradient(ellipse at top,#552838,#210e19 72%)}
+#modal:has(.vault)>small{display:none}
+#modal:has(.vault) h2{text-align:center;margin:10px auto 4px;font-size:clamp(22px,4dvh,28px);line-height:1.2}
+.vault{position:relative;margin:0 -12px;height:clamp(148px,36dvh,315px);mask-image:linear-gradient(transparent,#000 9% 89%,transparent);overflow:hidden}
+.vault img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block}
+.vault div{position:absolute;inset:-10%;background:radial-gradient(ellipse at 47% 56%,white 6%,#fff7a9 18%,#ffab3070 36%,transparent 59%);opacity:0}
+.vault em{position:absolute;left:47%;top:56%;width:10px;height:15px;background:#ffef95;clip-path:polygon(50% 0,62% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 39%)}
+.vault em:nth-child(odd){background:white;width:6px}
+#modal:has(.vault) .relic{overflow:visible;isolation:auto;background:none;border:0;box-shadow:none;padding:10px 12px;line-height:1.25;gap:13px;min-height:76px;margin-top:8px;transform:none}
+#modal .vault~.relic:before{content:"";position:absolute;inset:0;border-radius:11px;background:linear-gradient(110deg,color-mix(in srgb,var(--hue) 20%,#271221),#291420 80%);border:1px solid var(--hue);box-shadow:inset 0 0 0 3px #15091488,0 3px 0 #130912}
+#modal .vault~.relic>div{position:relative;flex:1}
+#modal .vault~.relic small{display:block;font-weight:800}
+#modal .vault~.relic b{margin:2px 0}
+#modal .vault~.relic i{position:relative;display:grid;place-items:center;height:48px;flex:0 0 48px;background:radial-gradient(circle at 40% 24%,color-mix(in srgb,var(--hue) 50%,#210e1a),#170c21 70%);box-shadow:0 0 12px color-mix(in srgb,var(--hue) 45%,transparent),inset 0 0 0 3px #23111d,inset 0 0 0 4px currentColor;z-index:2}
+#modal .vault~.relic i svg{width:62%;fill:currentColor;stroke:#2a1126;stroke-linejoin:round;stroke-width:1.3;filter:drop-shadow(0 1px 0 #fff7)}
+#modal .vault~.relic:not(.landed):before,#modal .vault~.relic:not(.landed)>div,#modal .vault~.relic:not(.flying,.landed) i{opacity:0}
+#modal .vault~.relic.landed:before,#modal .vault~.relic.landed>div{transition:opacity .18s}
+#modal .vault~.relic.landed:hover:before{filter:brightness(1.32)}
+#modal .vault~.relic.landed:active{transform:scale(.97)}
+@media(max-height:700px){#modal:has(.vault) .relic{padding:7px 9px;margin-top:6px;min-height:68px}.vault{height:30dvh}#modal .vault~.relic span{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){#modal .vault~.landed i{animation:treasureFloat 2.7s ease-in-out infinite alternate}#modal .vault~.landed:nth-child(odd) i{animation-delay:-1.4s}}
+@keyframes treasureFloat{from{translate:0 -2px}to{translate:0 2px}}

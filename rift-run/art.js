@@ -59,13 +59,21 @@ shared.setAttribute('aria-hidden','true')
 shared.innerHTML='<defs>'+stones.map(([label,light,body,edge,rim,icon],i)=>{
  const ink=i===5?'#323146':'#301624'
  gems[i===5?8:i]='<svg class="gem" viewBox="0 0 64 64" role="img" aria-label="'+label+'"><use href="#jewel'+i+'"/></svg>'
- return `<radialGradient id="polish${i}" cx=".43" cy=".25" r=".78"><stop stop-color="${light}"/><stop offset=".48" stop-color="${body}"/><stop offset=".86" stop-color="${edge}"/><stop offset="1" stop-color="${rim}"/></radialGradient>
- <g id="jewel${i}"><circle cx="32" cy="33" r="30" fill="${edge}" stroke="#240e1b" stroke-width="2"/>
- <circle cx="32" cy="31" r="28.6" fill="url(#polish${i})" stroke="${light}" stroke-width="1.6"/>
- <path d="M6 28Q14-5 47 9Q54 13 57 23Q35 13 6 28" fill="#fff" opacity=".27"/>
- <path d="M11 45Q25 63 51 49Q30 67 11 45" fill="${rim}" opacity=".84"/>
+ return `<radialGradient id="polish${i}" cx=".47" cy=".67" r=".66">
+ <stop stop-color="${light}"/><stop offset=".38" stop-color="${body}"/><stop offset=".82" stop-color="${edge}"/><stop offset="1" stop-color="${rim}"/></radialGradient>
+ <linearGradient id="lens${i}" x2=".08" y2="1"><stop stop-color="white" stop-opacity=".95"/><stop offset=".46" stop-color="${light}" stop-opacity=".45"/><stop offset="1" stop-color="white" stop-opacity=".09"/></linearGradient>
+ <radialGradient id="pool${i}"><stop stop-color="white"/><stop offset=".48" stop-color="${rim}"/><stop offset="1" stop-color="${rim}" stop-opacity="0"/></radialGradient>
+ <g id="jewel${i}">
+ <circle cx="32" cy="33" r="30" fill="${edge}" stroke="#230d20" stroke-width="2"/>
+ <circle cx="32" cy="31.5" r="29" fill="url(#polish${i})" stroke="${light}" stroke-width="1.2"/>
+ <circle cx="32" cy="31.5" r="26.9" stroke="#200423" opacity=".32" stroke-width="2.6" fill="none"/>
+ <ellipse cx="33" cy="52" rx="19" ry="7.6" fill="url(#pool${i})"/>
+ <path d="M6 32Q8 55 32 59Q55 57 59 29Q52 52 37 47Q12 52 6 32" fill="${rim}" opacity=".42"/>
  <g transform="translate(32 32) rotate(${i===0?42:0})" stroke="${ink}" stroke-width="2.65" stroke-linejoin="round">${icon}</g>
- <path d="M10 21Q13 11 26 8Q24 12 10 21" fill="white" opacity=".9"/><circle cx="9" cy="25" r="1.8" fill="white" opacity=".92"/>
- <path d="M50 40L51 44L55 45L51 46L50 50L49 46L45 45L49 44Z" fill="white" opacity=".84"/></g>`
+ <path d="M7 26C10 4 38-4 53 14C59 22 45 20 30 26C15 32 5 34 7 26" fill="url(#lens${i})"/>
+ <path d="M11 19Q17 7 32 6L27 11Q18 13 14 21Z" fill="white" opacity=".92"/>
+ <ellipse cx="10" cy="24" rx="1.8" ry="2.7" transform="rotate(22 10 24)" fill="white"/>
+ <path d="M53 15Q62 30 54 38Q58 27 53 15M15 50Q32 62 48 51Q33 65 15 50" fill="white" opacity=".8"/>
+ <path d="M50 38L51 43L56 44L51 45L50 50L49 45L44 44L49 43Z" fill="white"/></g>`
 }).join('')+'</defs>'
 document.body.prepend(shared)
