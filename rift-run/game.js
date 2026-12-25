@@ -37,7 +37,7 @@ function abilityInfo(k){
  return '<span><strong>Movement</strong> · '+traits[k]+'</span><span><strong>Passive</strong> · '+passive[k]+'</span><span><strong>'+skill+' · '+price+' mana</strong> · '+desc+'</span>'
 }
 function canStart(i){
- return i===hero||playable(b[i])&&(kind===1||kind===3&&b[i]===0||kind===4&&(Y(i)===0||Y(i)===4))
+ return cells.includes(i)&&playable(b[i])&&(i===hero||kind===1||kind===3&&b[i]===0||kind===4&&(Y(i)===0||Y(i)===4))
 }
 function selectHero(){
  menu('Choose your hunter','<p>Choose one for the entire run. Cast before dragging, then arrange the orbs yourself.</p>',pilots.map((name,k)=>[avatar(k)+'<div><b>'+name+'</b>'+abilityInfo(k)+'</div>',()=>{kind=k;start()}]))
@@ -45,12 +45,24 @@ function selectHero(){
 }
 function sky(){return n===4&&route[n]===0}
 function wind(){return n===4&&route[n]===1}
-function rise(){return sky()&&turn%2===0}
+const pulls=[['↑','Up',0,-1],['→','Right',1,0],['↓','Down',0,1],['←','Left',-1,0]]
+const gravity=(offset=0)=>pulls[sky()?(turn+offset)%4:2]
+function showPull(){
+ let hud=$('gravity')
+ hud.hidden=!sky()
+ if(!sky())return
+ let [arrow,name,dx,dy]=gravity(),next=gravity(1)
+ if(hud.dataset.arrow===arrow)return
+ hud.dataset.arrow=arrow
+ hud.style.setProperty('--gx',dx*12+'px');hud.style.setProperty('--gy',dy*8+'px')
+ hud.innerHTML='<b>'+arrow+' Gravity '+name+'</b><i>'+arrow+' '+arrow+' '+arrow+'</i><span>Next '+next[0]+' '+next[1]+'</span>'
+}
+
 function pushDir(){return wind()&&turn%3!==1?(turn%3===0?1:-1):0}
 function push(i,dir){
  for(let j=0;j<2&&dir;j++){
  let to=i+dir
- if(!adj(i).includes(to)||b[to]===5)break
+ if(!adj(i).includes(to)||!playable(b[to]))break
  i=to
  }
  return i
@@ -78,13 +90,19 @@ function powered(v){
 }
 const echoText=v=>v.echo.map((n,i)=>n?'+'+n+' '+['Strike','Guard','Storm'][i]:'').filter(Boolean).join(' · ')||'Match Strike, Guard or Storm too'
 const perks=[['Thorns','Block the entire attack to return 2 damage to your target.'],['Flurry','Match swords and at least two other groups in the opening wave for +2 damage.'],['Long haul','Visit 13 different squares for 2 block.'],['Fracture','Your first Break each turn weakens by 2 more.'],['Stargazer','Start each fight with 2 extra mana.'],['Surge','Cascading lightning deals 1 extra to each foe per wave.'],['Crossguard','Match three colors in one wave for 2 block.'],['Hourglass','Gain 1 second per move.'],['Precision','A group of four or more grants 1 mana per cascade.'],['Banker','Carry up to 3 spare block to the next turn.']]
+perks.push(
+ ['Phase boots','Pass through walls during your drag. Walls still split matches.'],
+ ['Starfall','Start every fight with your active fully charged.'],
+ ['Prism engine','Echo matches also generate 2 mana per wave.'],
+ ['Chain reaction','A group of 5 or more blasts every enemy for 2 damage.'],
+ ['Mirror blade','Match Strike and Guard in the same wave to deal 2 damage to every enemy.'])
 let b,hp,foe,n,turn,stars,shield,best,rounds,wall,hints,bag,drag,busy=false,hint=[],snap,broke,base=10,boost=false,team,target,route,bonus=0
 const paths=[
  [['Twilight Pass',[0,5],'Tap to aim swords and Break. The Mender heals allies.']],
  [['Stone Steps',[1],'Watch for the slam after Stonehide charges.'],['Silk Hollow',[2,0],'The Weaver plants a mine every turn. Clear beside it.']],
  [['Twin Gates',[3,5],'The Mender heals allies.'],['Wolf Den',[0,0,0],'Three staggered attacks. Lightning hits the whole pack.']],
  [['Deep Quarry',[1,2],'Defeat the Weaver to stop new mines.'],['High Keep',[3,0,5],'A Mender and two attackers.']],
- [['Rift Summit',[4],'Gravity reverses each turn.'],['Gale Spire',[4],'Gale King pushes you on each hit.']]
+ [['Rift Summit',[4],'Gravity rotates clockwise each turn.'],['Gale Spire',[4],'Gale King pushes you on each hit.']]
 ]
 const has=i=>bag.includes(i),secs=()=>base+(kind===0?3:0)+(has(7)?1:0)+bonus,room=()=>paths[n][route[n]]
 function plan(e){
@@ -107,18 +125,19 @@ function showParty(){
 function updateParty(){
  team.forEach((e,i)=>{
  let btn=$('party').children[i],m=plan(e)
- btn.className='foe'+(e.hp?i===target?' active':'':' dead')
+ btn.disabled=!e.hp;btn.className='foe'+(e.hp?i===target?' active':'':' dead')
  btn.querySelector('em').textContent=!e.hp?'Down':(m.heal?'Heal 4':m.raw?'Hit '+m.atk:'Charge')+(e.id===2||e.id===4&&broke?' + mine':'')+(e.weak?' ↓':'')
  btn.querySelector('b').textContent=(i===target?'▸ ':'')+(wind()?'Gale King':enemies[e.id])+' · '+e.hp
  btn.querySelector('i').style.width=e.hp/e.max*100+'%'
  })
- $('rule').classList.toggle('danger',rise()||!!pushDir())
- $('rule').textContent=sky()?(rise()?'↑ Reverse gravity · Orbs rise this turn':'↓ Normal gravity · Orbs fall this turn'):wind()?(pushDir()?'Knockback '+(pushDir()>0?'→ right':'← left')+' 2 · Fully block to resist':'Charging · No knockback this turn'):wall.length?'Match against a wall to break that section.':b.includes(5)?'Match beside a rock to break it.':room()[2]
+ $('rule').classList.toggle('danger',sky()||!!pushDir())
+ showPull()
+ $('rule').textContent=sky()?'Rift King · Gravity rotates after each turn':wind()?(pushDir()?'Knockback '+(pushDir()>0?'→ right':'← left')+' 2 · Fully block to resist':'Charging · No knockback this turn'):wall.length?'Match against a wall to break that section.':b.includes(5)?'Match beside a rock to break it.':room()[2]
 }
 
 
 
-const cells=range(30),adj=i=>[i-6,i+6,i-1,i+1].filter(j=>j>=0&&j<30&&Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j))===1&&!blocked(i,j)),blocked=(a,c)=>Math.abs(a-c)===1&&wall.includes(Math.min(a,c))
+const cells=range(30),adj=(i,walk=false)=>[i-6,i+6,i-1,i+1].filter(j=>j>=0&&j<30&&Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j))===1&&(walk&&has(10)||!blocked(i,j))),blocked=(a,c)=>Math.abs(a-c)===1&&wall.includes(Math.min(a,c))
 function groups(a){
 
 let g=[]
@@ -129,7 +148,7 @@ let q=[i,i+d,i+2*d];for(let j=g.length-1;j>=0;j--)if(g[j].some(x=>q.includes(x))
 }}return g}
 function score(a,p,depth=0,subset,history={count:0,colors:[],swords:0}){
 if(!depth&&kind===2&&p.length>1){a=a.slice();a[p.at(-1)]=shape(a,p.at(-1))}
-let g=subset||groups(a),hit=g.flat(),debris=uniq(hit.flatMap(adj)).filter(i=>a[i]===6)
+let g=subset||groups(a),hit=g.flat(),debris=uniq(hit.flatMap(i=>adj(i))).filter(i=>a[i]===6)
 let atk=0,all=0,def=0,ch=0,weak=0,wild=0
 for(let q of g){let k=a[q[0]],extra=q.length-3
  if(k===0)atk+=5+3*extra
@@ -154,6 +173,9 @@ if(has(3)&&weak&&!depth)weak+=2
 if(has(5)&&depth&&all)all++
 if(has(6)&&uniq(g.map(q=>a[q[0]])).length>=3)def+=2
 if(has(8)&&g.some(q=>q.length>=4))ch++
+if(has(12)&&wild)ch+=2
+if(has(13))all+=2*g.filter(q=>q.length>=5).length
+if(has(14)&&base[0]&&base[1])all+=2
 return {base,rows,types,swords,extraHit,extraGuard,extraStorm,wild,g,hit,debris,atk:atk+debris.length*4,all,def,ch,weak}}
 function forecast(v){
  let hits=0,dmg=0
@@ -165,30 +187,35 @@ function forecast(v){
 
 
 function chip(hit){
- let rocks=uniq(hit.flatMap(adj)).filter(i=>b[i]===5)
+ let rocks=uniq(hit.flatMap(i=>adj(i))).filter(i=>b[i]===5)
  let gates=wall.filter(i=>hit.includes(i)||hit.includes(i+1))
  for(let i of rocks)b[i]=-1
  wall=wall.filter(i=>!gates.includes(i))
  return rocks.length+gates.length
 }
 function fill(){
- const up=rise()
- const moves=[]
- for(let x=0;x<6;x++){
+ const [,,dx,dy]=gravity(),moves=[]
+ for(let line=0;line<(dx?5:6);line++){
    let slots=[]
    function drop(){
      const sources=slots.filter(i=>b[i]>=0),missing=slots.length-sources.length
      slots.forEach((i,j)=>{
-       const from=sources[j],fresh=from===undefined
-       const rows=fresh?(up?-missing:missing):Y(i)-Y(from)
+       let fresh=j>=sources.length,from=sources[j],steps=fresh?missing:slots.indexOf(from)-j
        b[i]=fresh?drawTile():b[from]
-       if(rows)moves.push({i,rows,fresh,rank:j})
+       if(steps)moves.push({i,steps,dx,dy,fresh,rank:j})
      })
      slots=[]
    }
-   for(let y=0;y<5;y++){let i=x+6*(up?y:4-y);if(b[i]===5)drop();else slots.push(i)}
+   for(let p=0;p<(dx?6:5);p++){
+     let i=dx?line*6+(dx>0?5-p:p):line+6*(dy>0?4-p:p)
+     if(slots.length&&blocked(slots.at(-1),i))drop()
+     if(b[i]===5)drop()
+     else slots.push(i)
+   }
    drop()
  }
+ // Keep a playable orb beneath a grounded hunter after a cascade.
+ if(b[hero]===6)b[hero]=drawTile()
  return moves
 }
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -218,13 +245,14 @@ async function beat(ms,stop=ms>=350){
 }
 function tally(v,weak,mana,active=-1,chain=0,ms=400){
  ;[v.atk,v.all,weak,v.def,mana+'/'+cost()].forEach((value,i)=>{
- let el=$('totals').children[i],num=el.querySelector('b'),changed=num.textContent!==String(value)
+ let el=$('totals').children[i],num=el.querySelector('b'),changed=Number(num.dataset.value||0)!==parseInt(value)
  el.classList.toggle('lit',active===-2?false:active<0?changed:i===active)
- let diff=parseInt(value)-parseInt(num.textContent)
+ let before=Number(num.dataset.value||0),diff=parseInt(value)-before
+ num.dataset.value=parseInt(value)
  if(busy&&diff>0&&active===-1){
  let delta=document.createElement('small');delta.textContent='+'+diff;el.append(delta)
  }
- num.textContent=value
+ countTo(num,before,parseInt(value),i===4?'/'+cost():'',busy&&active!==-2&&diff>0?Math.min(310,ms*.76):0)
  if(changed&&busy&&active!==-2&&!reduced){
    const force=Math.min(1,chain*.068+Math.min(parseInt(value),22)*.022)
    num.getAnimations().forEach(a=>a.cancel())
@@ -288,9 +316,9 @@ async function clearWave(v,count,p,depth,prev){
 async function fall(moves){
  if(reduced||fast)return
  let size=grid.clientWidth/6
- await Promise.all(moves.map(({i,rows,fresh,rank})=>{
-   const dy=rows*size
-   return gem(i).animate([{transform:'translateY('+(-dy)+'px)',opacity:fresh?0:1,easing:'ease-in'},{transform:'translateY(3px) scale(1.08,.9)',opacity:1,offset:.74},{transform:'translateY(-3px)',offset:.87},{transform:'none'}],{duration:190+Math.abs(rows)*38,delay:rank*24+X(i)*12,fill:'backwards'}).finished
+ await Promise.all(moves.map(({i,steps,dx,dy,fresh,rank})=>{
+   const shift=n=>'translate('+(dx*n)+'px,'+(dy*n)+'px)'
+   return gem(i).animate([{transform:shift(-steps*size),opacity:fresh?0:1,easing:'ease-in'},{transform:shift(3),opacity:1,offset:.74},{transform:shift(-3),offset:.87},{transform:'none'}],{duration:190+steps*38,delay:rank*24+(dx?Y(i):X(i))*12,fill:'backwards'}).finished
  }))
 }
 function plant(){
@@ -300,9 +328,9 @@ function plant(){
  return i
 }
 function setup(retry=false){lastTurn='';previous=null
- busy=false;hint=[];boost=broke=false;bonus=turn=shield=target=0;stars=Math.min(cost(),2+(has(4)?2:0))
+ busy=false;hint=[];boost=broke=false;bonus=turn=shield=target=0;stars=has(11)?cost():Math.min(cost(),2+(has(4)?2:0))
  team=room()[1].map((id,i)=>{
- let max=[12,23,14,17,44,9][id]+n
+ let max=[15,28,17,21,54,11][id]+n
  return {id,hp:max,max,weak:0,offset:room()[1].indexOf(id)===i?0:i}
  })
  foe=team.length
@@ -358,10 +386,17 @@ $('hint').disabled=busy||!!drag||(!hints&&!hint.length);if(busy)playbackLabel()
 
 }
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
-grid.onpointerdown=e=>{if(busy||drag||modal.open)return;unlock();let r=grid.getBoundingClientRect(),i=hero
-if(kind===1||kind>=3){
- i=Math.floor((e.clientX-r.left)*6/r.width)+6*Math.floor((e.clientY-r.top)*6/r.width)
- if(!canStart(i))return
+grid.onpointerdown=e=>{
+ if(busy||drag||modal.open)return
+ let r=grid.getBoundingClientRect()
+ let x=Math.floor((e.clientX-r.left)*6/r.width),y=Math.floor((e.clientY-r.top)*5/r.height),i=x+6*y
+ if(x<0||x>=6||y<0||y>=5||!canStart(i)){
+   $('status').textContent=(kind===0||kind===2)?'Start on your hunter’s orb':'Start on a highlighted orb'
+   if(!reduced)grid.children[hero].animate([{scale:'1'},{scale:'1.17',filter:'brightness(1.6)'},{scale:'1'}],350)
+   return
+ }
+ unlock()
+ {
  let oldPos=hero;hero=i
  if(hint.length&&hint[0]!==hero)hint=[]
  if(!reduced&&i!==oldPos)grid.dataset.fly=oldPos
@@ -375,7 +410,7 @@ if(grid.dataset.fly!=null){
 }
 grid.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;let {path:p,r,dx,dy}=drag,x=(e.clientX-r.left)*6/r.width+dx,y=(e.clientY-r.top)*6/r.width+dy
 for(let l=0;l<12;l++){let i=p.at(-1),u=x-X(i)-.5,v=y-Y(i)-.5;if(Math.max(Math.abs(u),Math.abs(v))<.55)break
-let dirs=[Math.abs(u)>.54?Math.sign(u):0,Math.abs(v)>.54?6*Math.sign(v):0];if(Math.abs(v)>Math.abs(u))dirs.reverse();let j=dirs.map(t=>t+i).find(q=>adj(i).includes(q)&&b[q]!==5);if(j==null)break
+let dirs=[Math.abs(u)>.54?Math.sign(u):0,Math.abs(v)>.54?6*Math.sign(v):0];if(Math.abs(v)>Math.abs(u))dirs.reverse();let j=dirs.map(t=>t+i).find(q=>adj(i,true).includes(q)&&b[q]!==5);if(j==null)break
 fx('swap',.95+(i+j)%5*.025,l*.013*1000,.23);if(!drag.t){drag.t=performance.now();requestAnimationFrame(tick)}swap(b,i,j);if(p.at(-2)===j)p.pop();else p.push(j);render();if(!reduced)gem(i).animate([{transform:'translate('+(X(j)-X(i))*106+'%, '+(Y(j)-Y(i))*106+'%)'},{transform:'none'}],90)}}
 function tick(){if(!drag?.t)return;let left=Math.max(0,secs()-(performance.now()-drag.t)/1000);$('clock').style.width=100*left/secs()+'%';$('timer').textContent=left.toFixed(1)+'s';if(left)requestAnimationFrame(tick);else end()}
 grid.onpointerup=e=>{if(drag?.id===e.pointerId)end()};grid.onpointercancel=()=>end(true);document.onvisibilitychange=()=>{if(document.hidden&&drag)end(true)}
@@ -396,7 +431,7 @@ while(groups(b).length){
  count+=v.g.length;total+=v.atk;all+=v.all;weak+=v.weak;shield+=v.def;stars=Math.min(cost(),stars+v.ch)
  broken+=chip(v.hit);for(let i of v.hit.concat(v.debris))b[i]=-1
  let moves=fill();depth++
- render(count+(count===1?' combo':' combos')+' · Refilling');$('rule').textContent=rise()?'↑ Orbs rising':'↓ Orbs falling'
+ render(count+(count===1?' combo':' combos')+' · Refilling');$('rule').textContent=gravity()[0]+' Orbs moving '+gravity()[1].toLowerCase()
  await fall(moves)
 }
 let result=powered({base,wild,atk:total,def:shield,all})
@@ -410,13 +445,13 @@ rounds++;best=Math.max(best,count)
 bonus=count>=7?2:count>=5?1:0
 stars=Math.min(cost(),stars+(count>=3?1:0)+(count>=5?1:0))
 
-let dealt=0,raw=0,heal=0
+let dealt=0,raw=0,heal=0,defeats=[]
 const hurt=(e,d)=>{dealt+=Math.min(e.hp,d);e.hp=Math.max(0,e.hp-d)}
 const foeName=i=>wind()?'Gale King':enemies[team[i].id]
 function mark(i,title,desc){tally(result,weak,stars,i);phase(title,desc)}
 function impact(i,d,color){
  let e=team[i],amount=Math.min(e.hp,d)
- hurt(e,d);let storm=color===combatColors[1]
+ hurt(e,d);if(!e.hp)defeats.push(dissolve(i));let storm=color===combatColors[1]
  drawHit(i,storm?1:0);popup(i,'−'+amount+' HP',color,storm?'Storm':d===2?'Thorns':'Strike')
  if(!reduced)$('party').children[i].animate([{filter:'brightness(3)',transform:'translateY(-9px) rotate(-4deg)'},{filter:'brightness(1.4)',transform:'translateY(3px)'},{transform:'none'}],330)
 }
@@ -465,7 +500,6 @@ if(attacks.length){
  phase('Enemy attack · '+attacks.map(i=>plan(team[i]).atk).join(' + '),raw+' attack  vs  '+guard+' block')
  await beat(960)
  for(let i of attacks){
- if(!reduced)$('party').children[i].animate([{transform:'none'},{transform:'translateY(-6%) scale(.91)',offset:.32},{transform:'translateY(12%) scale(1.12)',offset:.64},{transform:'none'}],420)
  launch(i,plan(team[i]).atk);team[i].weak=0
  }
  await wait(fast?125:525)
@@ -507,6 +541,11 @@ if(foe&&hp){
  if(team.some(e=>e.id===2&&e.hp)||broke)fresh.push(plant())
 }
 lastTurn='Last · '+count+'× · '+dealt+' dealt · '+guard+' guard · '+absorbed+' blocked · '+(lost?'−'+lost+' HP':'Safe')
+await Promise.all(defeats)
+if(!foe&&hp){
+ phase(room()[0]+' cleared',count+' combos · '+dealt+' damage dealt')
+ await wait(fast?160:640)
+}
 previous={...result,weak};busy=false;mainEl.classList.remove('resolving');render()
 for(let i of fresh)if(!reduced)gem(i).animate([{transform:'scale(.1) rotate(-90deg)'},{transform:'scale(1.17)'},{transform:'none'}],300)
 if(blown){$('tip').textContent='Blown '+(blown>0?'right':'left')+' '+Math.abs(blown)+' spaces';if(!reduced)grid.querySelector('.pilot').animate([{transform:'translateX('+(-blown*grid.clientWidth/6)+'px)'},{transform:'none'}],290)}
@@ -532,8 +571,29 @@ function finish(){
  let stat='<p>'+lastTurn+'</p><p>'+rounds+' turns · Best chain '+best+'</p>'
  if(!hp)return menu('The trail ends here',stat,[['Retry wave · at least 24 HP',()=>setup(true)],['New run',selectHero]])
  if(n===4)return menu((wind()?'Gale King defeated':'Rift King defeated'),stat+'<p>'+hp+' HP left · '+bag.map(i=>perks[i][0]).join(' · ')+'</p>',[['Hunt again',selectHero]])
- let choices=[];while(choices.length<3){let i=roll(perks.length);if(!bag.includes(i)&&!choices.includes(i))choices.push(i)}
- menu('Choose one relic','<p>'+room()[0]+' cleared. Recover '+Math.min(48-hp,6)+' HP. Keep your pick for this run.</p>',choices.map(i=>['<b>'+perks[i][0]+'</b><span>'+perks[i][1]+'</span>',()=>{hp=Math.min(48,hp+6);bag.push(i);mapView(true)}]))
+ const pool=range(perks.length).filter(i=>!has(i)).map(i=>({i,key:Math.random()**(1/(i<5?4:i<10?2:1))})).sort((a,b)=>b.key-a.key).map(x=>x.i)
+ const choices=pool.slice(0,3)
+ const icons=['✹','✦','➳','ϟ','✧','↯','✠','⌛','◎','⬡','◈','☄','❖','✺','⚔']
+ const rarity=i=>i<5?'Common':i<10?'Uncommon':'Rare'
+
+ menu('Choose one relic',stat+'<p>'+room()[0]+' cleared · +'+Math.min(48-hp,6)+' HP</p>',choices.map(i=>['<i aria-hidden="true">'+icons[i]+'</i><div><small>'+rarity(i)+'</small><b>'+perks[i][0]+'</b><span>'+perks[i][1]+'</span></div>',()=>{hp=Math.min(48,hp+6);bag.push(i);mapView(true)}]))
+ const cards=Array.from(modal.querySelectorAll('button'))
+ cards.forEach((btn,j)=>{
+   btn.className='relic '+rarity(choices[j]).toLowerCase()
+   btn.disabled=true
+ })
+ async function reveal(){
+   for(let j=0;j<cards.length;j++){
+     const btn=cards[j]
+     if(!reduced)await wait(fast?70:320)
+     btn.classList.add('revealed')
+     if(!reduced)btn.animate([{transform:'perspective(500px) rotateX(85deg)',filter:'brightness(3)'},{transform:'perspective(500px) rotateX(-6deg)',offset:.76},{transform:'none'}],fast?130:360)
+     ping(2+j*2)
+   }
+   await wait(reduced?0:fast?140:390)
+   cards.forEach(btn=>btn.disabled=false)
+ }
+ reveal()
 }
 function shuffled(a){
  for(let i=a.length-1;i>0;i--)swap(a,i,roll(i+1))
@@ -558,7 +618,7 @@ function cast(){
  if(!reduced)changed.forEach((i,j)=>gem(i).animate([{transform:'scale(.4)',filter:'brightness(2)'},{transform:'scale(1.09)'},{transform:'none'}],{duration:270,delay:j*6,fill:'backwards'}))
 }
 $('burst').onclick=cast
-$('help').onclick=()=>menu(pilots[kind]+' · XI','<p>'+abilityInfo(kind)+'</p><p>Your hunter rides a real tile. The tile can match and refill beneath you. Landings carry through fights. Tap an outlined orb to change your start. Move horizontally or vertically. Only straight lines of 3 or more clear. Your passive counts cascades. Shifter picks one color on release, preferring the original in a tie. Cascades use normal tiles.</p><p>Echo crystals match only each other. Three add 2 Strike, 2 Guard and 1 Storm to powers you matched during the same turn, including cascades. Each extra crystal adds 1 to the Strike and Guard bonus. Storm gets half the total bonus, rounded up.</p><p>Pause during combat to step through each effect by tapping the board. Tap Auto to resume. The totals show the previous turn until you start a drag. Mana always shows your current charge.</p><p>Tap a target, then drag on the board to steer the hood. Line up 3 or more. Backtrack to undo. Release to attack. Empty moves reset.</p><p><b>Orange sword</b> · 5 to target<br><b>Blue shield</b> · 5 block this turn<br><b>Green bolt</b> · 3 to each foe<br><b>Purple star</b> · 2 mana. Cast your skill before moving. It changes orbs without starting the timer or clearing matches. Rocks and mines stay in place.<br><b>Amber Break</b> · Reduce the target’s next hit by 4, up to 8. Lasts through charges and heals.</p><p>Longer lines add power. At 3 combos get 1 mana. At 5 get 2 mana and +1 second next turn. At 7 get 2 mana and +2 seconds. Two hints per wave, including retries. Combos never restore hints. Start each fight with 2 mana. Your skill cost is your mana cap.</p><p>Match directly beside a rock or either side of a wall segment to break it. A wall blocks both movement and matches until then. The Rift King reverses gravity every other turn. Fully block the Gale King to prevent knockback. Clear beside a mine for 4 target damage. Up to seven mines. Attacks grow after turn 7. Each wave restores up to 6 HP.</p>'+bag.map(i=>'<p><b>'+perks[i][0]+'</b> '+perks[i][1]+'</p>').join(''),[['Resume',()=>{}],['Move timer · '+base+'s ↻',()=>{base=base===10?12:base===12?8:10;render();$('help').click()}],['Change hunter · restart',selectHero]])
+$('help').onclick=()=>menu(pilots[kind]+' · XII','<p>'+abilityInfo(kind)+'</p><p>Your hunter rides a real tile. The tile can match and refill beneath you. Landings carry through fights. Tap an outlined orb to change your start. Move horizontally or vertically. Only straight lines of 3 or more clear. Your passive counts cascades. Shifter picks one color on release, preferring the original in a tie. Cascades use normal tiles.</p><p>Echo crystals match only each other. Three add 2 Strike, 2 Guard and 1 Storm to powers you matched during the same turn, including cascades. Each extra crystal adds 1 to the Strike and Guard bonus. Storm gets half the total bonus, rounded up.</p><p>Pause during combat to step through each effect by tapping the board. Tap Auto to resume. The totals show the previous turn until you start a drag. Mana always shows your current charge.</p><p>Tap a target, then drag on the board to steer the hood. Line up 3 or more. Backtrack to undo. Release to attack. Empty moves reset.</p><p><b>Orange sword</b> · 5 to target<br><b>Blue shield</b> · 5 block this turn<br><b>Green bolt</b> · 3 to each foe<br><b>Purple star</b> · 2 mana. Cast your skill before moving. It changes orbs without starting the timer or clearing matches. Rocks and mines stay in place.<br><b>Amber Break</b> · Reduce the target’s next hit by 4, up to 8. Lasts through charges and heals.</p><p>Longer lines add power. At 3 combos get 1 mana. At 5 get 2 mana and +1 second next turn. At 7 get 2 mana and +2 seconds. Two hints per wave, including retries. Combos never restore hints. Start each fight with 2 mana before relics. Your skill cost is your mana cap.</p><p>Match directly beside a rock or either side of a wall segment to break it. A wall blocks both movement and matches until then. When a mine falls onto your hunter, it becomes a fresh orb. The Rift King rotates gravity clockwise after every turn. Follow the arrows above the board. All cascades in one turn use the same direction. Fully block the Gale King to prevent knockback. Clear beside a mine for 4 target damage. Up to seven mines. Attacks grow after turn 7. Each wave restores up to 6 HP.</p>'+bag.map(i=>'<p><b>'+perks[i][0]+'</b> '+perks[i][1]+'</p>').join(''),[['Resume',()=>{}],['Move timer · '+base+'s ↻',()=>{base=base===10?12:base===12?8:10;render();$('help').click()}],['Change hunter · restart',selectHero]])
 
 
 
@@ -569,6 +629,6 @@ $('help').onclick=()=>menu(pilots[kind]+' · XI','<p>'+abilityInfo(kind)+'</p><p
 function suggest(){
 let top=-Infinity,path=[]
 for(let t=0;t<350;t++){let a=b.slice(),p=[choose(cells.filter(canStart))]
-for(let l=0;l<11;l++){let i=p.at(-1),j=choose(adj(i).filter(q=>a[q]!==5&&!p.includes(q)));if(j==null)break;swap(a,i,j);p.push(j);let v=score(a,p);if(!v.g.length)continue;let f=forecast(powered(v)),z=f.dmg-f.lost*1.3+v.g.length*1.5-p.length*.55;if(z>top){top=z;path=p.slice()}}}return path}
+for(let l=0;l<11;l++){let i=p.at(-1),j=choose(adj(i,true).filter(q=>a[q]!==5&&!p.includes(q)));if(j==null)break;swap(a,i,j);p.push(j);let v=score(a,p);if(!v.g.length)continue;let f=forecast(powered(v)),z=f.dmg-f.lost*1.3+v.g.length*1.5-p.length*.55;if(z>top){top=z;path=p.slice()}}}return path}
 $('hint').onclick=()=>{if(busy){manual=!manual;fast=false;playbackLabel();if(!manual)nextBeat?.();return}if(hint.length){hint=[];render();return}hint=suggest();if(hint.length){hints--;render('Follow 0 → '+(hint.length-1)+' · Start at zero')}else if(boost)render('No hint found · Your cast is still ready');else{do{for(let i of cells)if(playable(b[i]))b[i]=drawTile()}while(groups(b).length);render('No short route found · Board shuffled')}}
 start();selectHero()
