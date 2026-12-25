@@ -367,8 +367,8 @@ async function clearWave(v,count,p,depth,prev){
    let k=b[q[0]],name=['Strike','Guard','Storm','Mana','Time','','','','Echo'][k]
    let part=score(b,p,depth,v.g.slice(0,count-prev.count),prev.history)
    // Collect strikes and bolts first. Each power gets its own count-up.
-   const now={atk:0,all:0,def:prev.carry}
-   tally(now,timeGain(prev.seconds+part.seconds),Math.min(cost(),stars+part.ch),-1,count,ms)
+   const now=prev.opening
+   tally(now,timeGain(Math.max(now.seconds,prev.seconds+part.seconds)),Math.min(cost(),stars+part.ch),-1,count,ms)
    phase((depth?'Cascade':'Combo')+' · '+count,name+' × '+q.length+(k===8?' · '+'Bonus after cascades':'')+(mines.length?' · Mine +'+mines.length*4:''))
    if(part.extraHit+part.extraStorm>shown){
      let delta=part.extraHit+part.extraStorm-shown
@@ -504,7 +504,10 @@ if(!cancel&&kind===2&&p.length>=2)b[p.at(-1)]=shape(b,p.at(-1))
 if(cancel||p.length<2||!groups(b).length){b=a;render(cancel||p.length===1?undefined:'No match · Try a different route');return}
 hero=p.at(-1);let blown=0,broken=0;busy=true;hint=[];let total=0,count=0,depth=0,all=0,seconds=0,wild=0,base=[0,0,0]
 fast=false;previous=null;mainEl.classList.add('resolving');mainEl.style.setProperty('--heat',0)
-echoBadge(null);tally({atk:0,all:0,def:shield},0,stars,-2)
+// Keep the release preview until each group is collected.
+const opening=powered(score(b,p))
+opening.def+=shield
+echoBadge(opening);tally(opening,timeGain(opening.seconds),stars,-2)
 const carry=shield,book=[[],[],[],[]]
 if(carry)book[3].push(['Carried',carry])
 let history={count:0,colors:[],swords:0}
@@ -512,7 +515,7 @@ while(groups(b).length){
  let v=score(b,p,depth,undefined,history)
  render('Resolving…')
  recordWave(book,v)
- await clearWave(v,count,p,depth,{carry,seconds,count,history})
+ await clearWave(v,count,p,depth,{opening,seconds,count,history})
  history={count:count+v.g.length,colors:uniq(history.colors.concat(v.types)),swords:history.swords+v.swords}
  wild+=v.wild;v.base.forEach((x,i)=>base[i]+=x)
  count+=v.g.length;total+=v.atk;all+=v.all;seconds+=v.seconds;shield+=v.def;stars=Math.min(cost(),stars+v.ch)
@@ -524,7 +527,10 @@ while(groups(b).length){
 let result=powered({base,wild,atk:total,def:shield,all})
 total=result.atk;shield=result.def;all=result.all
 for(const [j,i] of [0,3,1].entries())if(result.echo[j])book[i].push(['Echo',result.echo[j]])
+// Replace the group counters with complete values in the same paint.
 for(const el of $('totals').children)delete el.dataset.groups
+echoBadge(result)
+tally(result,timeGain(seconds),stars,-2)
 if(wild&&!result.echo.some(Boolean)){
  phase('Echo','No Strike, Storm or Guard to boost');await beat(700)
 }
@@ -535,35 +541,34 @@ stars=Math.min(cost(),stars+(count>=3?1:0)+(count>=5?1:0))
 let dealt=0,raw=0,heal=0,defeats=[]
 const hurt=(e,d)=>{dealt+=d;e.hp=Math.max(0,e.hp-d)}
 const foeName=i=>wind()?'Gale King':enemies[team[i].id]
-const visible={atk:0,all:0,def:0,echo:[0,0,0]}
+// Only the large breakdown counts up. The HUD holds the final values.
 async function release(i,targets){
- const key=['atk','all',null,'def'][i]
+ let subtotal=0
  const entries=book[i],shade=combatColors[i]
  const panel=document.createElement('aside')
  panel.className='surge'
  panel.style.setProperty('--tint',shade)
- panel.innerHTML='<strong>'+labels[i]+'</strong><b>0</b><em></em>'
+ panel.innerHTML='<strong>'+labels[i]+'</strong><b></b><em></em>'
  grid.append(panel)
  const big=panel.querySelector('b'),note=panel.querySelector('em')
  const source=$('totals').children[i]
  const at=source.getBoundingClientRect(),to=big.getBoundingClientRect()
  if(!reduced&&!fast)panel.animate([{opacity:0,transform:'translate('+(at.left+at.width/2-to.left-to.width/2)+'px,'+(at.top-to.top)+'px) scale(.26)'},{opacity:1,transform:'none'}],220)
  for(const [j,[why,value]] of entries.entries()){
-   const prior=visible[key]
-   visible[key]+=value
-   if(why==='Echo'){visible.echo[[0,2,0,1][i]]=value;echoBadge(visible)}
+   const prior=subtotal
+   subtotal+=value
    const ms=Math.max(140,300-entries.length*18)
-   tally(visible,seconds,stars,i,j+1,ms)
+   tally(result,seconds,stars,i,j+1,ms)
    note.textContent=why+'  +'+value
-   big.textContent=visible[key]
-   phase(labels[i]+' · '+why,prior+' + '+value+' = '+visible[key])
+   big.textContent=subtotal
+   phase(labels[i]+' · '+why,prior+' + '+value+' = '+subtotal)
    if(!fast)fx('pop',Math.min(1.8,.91+j*.13),0,.42)
    if(!fast&&!reduced)big.animate([{scale:'.8'},{scale:'1.22',color:'white',offset:.4},{scale:'1'}],ms)
    await beat(ms,false)
  }
  note.textContent=i===0?foeName(target):i===1?'Every enemy':'Block'
  const math=entries.map(([why,v])=>why==='Echo'?'Echo '+v:v).join(' + ')
- phase(labels[i]+' · '+note.textContent,entries.length===1?entries[0][0]+' · '+visible[key]:math.length>31?entries.length+' contributions · '+visible[key]:math+' = '+visible[key])
+ phase(labels[i]+' · '+note.textContent,entries.length===1?entries[0][0]+' · '+subtotal:math.length>31?entries.length+' contributions · '+subtotal:math+' = '+subtotal)
  await beat(420,true)
  if(!reduced&&!fast){
    const from=big.getBoundingClientRect()
@@ -572,7 +577,7 @@ async function release(i,targets){
  panel.remove()
 }
 function mark(i,title,desc){
- tally(visible,seconds,stars,i);phase(title,desc)
+ tally(result,seconds,stars,i);phase(title,desc)
  if(i>=0){
    const amount=totalFor({...result,seconds},i)
    $('status').innerHTML='<b style="color:'+combatColors[i]+'">'+labels[i]+' '+(i===2?'+'+amount+'s':amount)+'</b> · '+desc
