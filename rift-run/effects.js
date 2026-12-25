@@ -14,8 +14,7 @@ function popup(i,t,c,label=''){
  let tag=document.createElement('span')
  tag.className='number';tag.innerHTML=(label?'<small>'+label+'</small>':'')+'<b></b>'
  let value=tag.querySelector('b')
- if(/^−[0-9]+ HP$/.test(t))countTo(value,0,parseInt(t.slice(1)),' HP',340,'−')
- else value.textContent=t
+ value.textContent=t
  tag.style.color=c;tag.style.left=center(i).x+'px';$('scene').append(tag)
  if(!reduced)tag.animate([{top:'53%',opacity:0,scale:'.6'},{top:'40%',opacity:1,scale:'1.08',offset:.45},{top:'43%',scale:'1',boxShadow:'0 0 20px '+c,offset:.7},{top:'43%',scale:'1'}],fast?120:590)
 }
@@ -105,7 +104,6 @@ function burstLight(i,storm,count){
    const rad=j*2.4,d=(28+Math.random()*r.width*.4)
    lightDot(color,2+Math.random()*3,r.left+r.width*.5,r.top+r.height*.54,[{opacity:0},{opacity:1,offset:.12},{transform:'translate('+Math.cos(rad)*d+'px,'+Math.sin(rad)*d+'px)',opacity:0}],320+Math.random()*220,65)
  }
- if(count>=5&&(!storm||i===team.findIndex(e=>e.hp)||i===0))$('party').animate([{scale:1},{scale:1.046,offset:.27},{scale:1.046,offset:.42},{scale:1}],375)
 }
 
 // The large total travels independently of the bounded counter.

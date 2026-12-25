@@ -1,4 +1,4 @@
-// Pictures live in art/. Each monster has <monster>-idle1.webp and <monster>-attack1.webp, facing the player.
+// Pictures live in art/. Each monster has idle, attack, hurt and die drawings.
 // Each pose lists [width, height] compared with the monster's standing height. rig.js animates them.
 const monsters=[
  {key:'duskfang',size:.8,w:0.729,poses:{idle: [[0.729, 1.0]], attack: [[0.876, 0.892]], hurt: [[0.798, 0.967]], die: [[0.964, 0.572]]}},
@@ -28,7 +28,14 @@ const gems=colors.map((c,k)=>`<svg class=gem viewBox="0 0 60 60"><defs><linearGr
 const hunters=['commander','skylark','shifter','duelist','tempest']
 function avatar(k){return '<span class="face '+hunters[k]+'"><img src="./art/hunter-'+hunters[k]+'.webp" alt="" draggable="false" decoding="sync"></span>'}
 gems[8]=`<svg class="gem" viewBox="0 0 60 60" role="img" aria-label="Echo crystal"><path fill="#523f90" stroke="#fcfaff" stroke-width="2" stroke-linejoin="round" d="M30 3L55 22 49 42 30 57 11 42 5 22Z"/><path fill="#9cf7ff" d="M30 5L7 22H20Z"/><path fill="#fcf3ac" d="M30 5L53 22H40Z"/><path fill="#f0c8ff" d="M20 22L30 5 40 22Z"/><path fill="#52b9fc" d="M7 22H20L30 55 12 41Z"/><path fill="#fa88ba" d="M53 22H40L30 55 48 41Z"/><path fill="#955cda" d="M20 22H40L30 55Z"/><path fill="white" d="M30 11L33 23 44 26 33 29 30 42 27 29 16 26 27 23Z"/></svg>`
-function portrait(k){return `<span class="mon" data-k="${k}"><canvas></canvas></span>`}
+function portrait(k){
+ const m=monsters[k]
+ const drawings=Object.entries(m.poses).map(([name,[[,h]]])=>{
+   const height=Math.min(1,h*(m.size||1))
+   return '<img class="'+name+'" alt="" src="./art/'+m.key+'-'+name+'1.webp" style="height:'+height*100+'%;bottom:'+(name==='die'?0:Math.min(1-height,m.lift||0)*100)+'%">'
+ })
+ return '<span class="mon" data-frame="idle">'+drawings.join('')+'</span>'
+}
 // The hunter sweeps across the board when a skill is cast.
 function cutin(k,title){
  let e=document.createElement('div');e.className='cutin '+hunters[k];e.innerHTML='<img src="./art/hunter-'+hunters[k]+'.webp" alt=""><b>'+title+'</b>';grid.append(e)
