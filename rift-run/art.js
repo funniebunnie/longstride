@@ -32,7 +32,8 @@ const fullSheets=new Set([0,7,9])
 function portrait(k){
  const m=monsters[k],full=fullSheets.has(k)
  const size=[100,103,97,94,111,98,110,80,83,84,102,75,102,102,91,101,100][k]
- const sheet='<span class="strip" style="--art:url(./forge/'+m.key+'.webp);--side:'+size+';--speed:'+(k===10?760:k===4?1720:1140+71*(k%6))+'ms"></span>'
+ const idle=({0:'wolf12',7:'fire12',9:'slime12'})[k]
+ const sheet='<span class="strip" style="--idle:url(./forge/'+(idle||m.key)+'.webp);--art:url(./forge/'+m.key+'.webp);--side:'+size+';--speed:'+(full?1320+k*17:k===10?840:k===4?1820:1450+62*(k%6))+'ms"></span>'
  const poses=full?'':Object.entries(m.poses).filter(([name])=>name!=='idle').map(([name,[[,h]]])=>
     '<img class="'+name+'" alt="" src="./art/'+m.key+'-'+name+'1.webp" style="height:'+Math.min(100,h*size*0.91)+'%;bottom:0">').join('')
  return '<span aria-hidden="true" class="mon '+(full?'full':'single')+'" data-frame="idle">'+sheet+poses+'</span>'
@@ -43,6 +44,28 @@ function cutin(k,title){
  e.animate(reduced?[{opacity:1},{opacity:1,offset:.8},{opacity:0}]:[{transform:'translateX(-100%)'},{transform:'none',offset:.22},{transform:'translateX(2%)',offset:.75},{transform:'translateX(105%)'}],{duration:850,easing:'ease-out'}).finished.then(()=>e.remove())
 }
 
-;[0,1,2,3,4,8].forEach((k,i)=>{
- gems[k]='<svg class="gem" role="img" aria-label="'+['Strike','Guard','Storm','Mana','Time','Echo'][i]+'" viewBox="'+i%3*100+' '+Math.floor(i/3)*100+' 100 100" overflow="hidden"><image href="./forge/orbs.webp" width="300" height="200"/></svg>'
-})
+// The inset symbols share a warm outline, a light bevel and a small contact shadow.
+const stones=[
+ ['Strike','#ffb878','#ff4d33','#a40c2b','#ff7141','<path d="M-5 10V-16L0-23 5-16V10Z" fill="#fffdeb"/><path d="M0-20V8H4V-15Z" fill="#c8cadd" stroke="none"/><path d="M-3 10H3V20H-3Z" fill="#9c4834"/><path d="M-12 12L-10 6L0 8L10 6L12 12H4L0 15L-4 12Z" fill="#ffca46"/><circle cy="21" r="3" fill="#ffde73"/>'],
+ ['Guard','#a8f6ff','#2499fa','#18359e','#5ad8ff','<path d="M0-18Q8-13 17-13V-2Q17 11 0 20Q-17 11-17-2V-13Q-8-13 0-18Z" fill="#fff9d9"/><path d="M0-12L12-8V-1Q12 8 0 14Q-12 8-12-1V-8Z" stroke="none" fill="#3974cc"/><path d="M0-12V0H-12V-8ZM0 0H12Q11 8 0 14Z" stroke="none" fill="#d3f6ff"/>'],
+ ['Storm','#acffbc','#0ec581','#006054','#4cffa9','<path d="M-1-19H14L4-5H17L-10 21L-4 5H-16Z" fill="#fff9ca"/><path d="M-9 2L1-17H10L-2-1Z" fill="white" stroke="none"/>'],
+ ['Mana','#ffbffc','#ad52ee','#57169f','#db8aff','<path d="M0-21Q4-4 20 0Q4 4 0 21Q-4 4-20 0Q-4-4 0-21Z" fill="#fffbe1"/><path d="M0-14V0L-13 0L-4-4ZM0 0H13L4 4L0 14Z" fill="#ddbfff" stroke="none"/>'],
+ ['Time','#fff49a','#ffad19','#b64b05','#ffda44','<path d="M-11-15Q-12-5-3 0Q-12 6-11 15H11Q12 6 3 0Q12-5 11-15Z" fill="#fff7df"/><path d="M-8-9H8L0-1ZM-8 13L0 5L8 13Z" fill="#e48916" stroke="none"/><path d="M-14-18H14V-14H-14ZM-14 14H14V18H-14Z" fill="#ffd550"/>'],
+ ['Echo','#ffffff','#e2f7ff','#747497','#f1ffff','<path d="M-20-6L-11-15H11L20-6L0 17Z" fill="#e8fcff"/><path d="M-19-6H-8L0 16ZM19-6H8L0 16Z" fill="#808ac1" stroke="none"/><path d="M-8-6L0 15L8-6Z" fill="#b6f4ff" stroke="none"/><path d="M-18-6H18M-11-14L-8-6L0-14L8-6L11-14M-8-6L0 15L8-6" fill="none" stroke="#475170" stroke-width="1.6"/><path d="M-6-5L0 10L1-5Z" fill="white" stroke="none"/>']
+]
+const shared=document.createElementNS('http://www.w3.org/2000/svg','svg')
+shared.style.cssText='position:absolute;width:0;height:0;pointer-events:none'
+shared.setAttribute('aria-hidden','true')
+shared.innerHTML='<defs>'+stones.map(([label,light,body,edge,rim,icon],i)=>{
+ const ink=i===5?'#323146':'#301624'
+ gems[i===5?8:i]='<svg class="gem" viewBox="0 0 64 64" role="img" aria-label="'+label+'"><use href="#jewel'+i+'"/></svg>'
+ return `<radialGradient id="polish${i}" cx=".43" cy=".25" r=".78"><stop stop-color="${light}"/><stop offset=".48" stop-color="${body}"/><stop offset=".86" stop-color="${edge}"/><stop offset="1" stop-color="${rim}"/></radialGradient>
+ <g id="jewel${i}"><circle cx="32" cy="33" r="30" fill="${edge}" stroke="#240e1b" stroke-width="2"/>
+ <circle cx="32" cy="31" r="28.6" fill="url(#polish${i})" stroke="${light}" stroke-width="1.6"/>
+ <path d="M6 28Q14-5 47 9Q54 13 57 23Q35 13 6 28" fill="#fff" opacity=".27"/>
+ <path d="M11 45Q25 63 51 49Q30 67 11 45" fill="${rim}" opacity=".84"/>
+ <g transform="translate(32 32) rotate(${i===0?42:0})" stroke="${ink}" stroke-width="2.65" stroke-linejoin="round">${icon}</g>
+ <path d="M10 21Q13 11 26 8Q24 12 10 21" fill="white" opacity=".9"/><circle cx="9" cy="25" r="1.8" fill="white" opacity=".92"/>
+ <path d="M50 40L51 44L55 45L51 46L50 50L49 46L45 45L49 44Z" fill="white" opacity=".84"/></g>`
+}).join('')+'</defs>'
+document.body.prepend(shared)

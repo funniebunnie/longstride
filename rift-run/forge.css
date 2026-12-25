@@ -159,3 +159,18 @@ body:has(#held:not([hidden])) #grid .here{outline:2px solid #fff4b6;outline-offs
  #log{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.strip,.full:not([data-frame=idle]) .strip,.embers i,.loot img,#scene .mon.struck{animation:none}}
+/* The lifted token occupies the thumb position. No ghost token in the adjacent cell. */
+#held{opacity:.72;box-shadow:0 0 0 1px #fff8cfaa,0 0 8px #ffe99b88}
+body:has(#held:not([hidden])) #grid .here .gem{opacity:0}
+body:has(#held:not([hidden])) #grid .here .pilot{opacity:.24}
+#grid .prism .gem{filter:drop-shadow(0 2px 1px #280e1b)}
+#totals .firing{background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,currentColor 38%,#1e1017),#21121b 92%);border-color:currentColor;box-shadow:0 0 10px color-mix(in srgb,currentColor 52%,transparent),inset 0 0 8px #fff1}
+#totals .firing b{font-size:min(9vw,34px);transform:none;line-height:1;letter-spacing:-.055em;text-shadow:0 2px 1px #1b0916,0 0 7px currentColor}
+#totals .firing{grid-template-rows:11px 1fr;padding:0}
+#totals .firing i{font-size:9px;line-height:11px}
+#totals span[data-groups] b{font-size:18px}
+#totals .quiet{opacity:.65}
+main.resolving #status{color:#e1bfa1;font-size:12px}
+@media(max-height:820px){#totals .firing b{font-size:27px}}
+@media(max-height:700px){#totals .firing b{font-size:23px}}
+.full[data-frame=idle] .strip{background-image:var(--idle);background-size:1200% 100%;animation-timing-function:steps(12,jump-none);width:min(94cqw,calc(var(--side)*.93cqh))}

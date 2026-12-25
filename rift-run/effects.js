@@ -117,14 +117,10 @@ function burstLight(i,storm,count){
  }
 }
 
-// The large total travels independently of the bounded counter.
-async function sendPower(from,dest,text,color){
- const r=dest.getBoundingClientRect(),el=document.createElement('b')
- el.className='volley';el.textContent=text
- const x=from.left+from.width/2,y=from.top+from.height/2
- el.style.cssText='left:'+x+'px;top:'+y+'px;color:'+color
- document.body.append(el)
+// Trace the short path from the counter to the impact without duplicating its number.
+async function sendPower(from,dest,color){
+ const r=dest.getBoundingClientRect(),x=from.left+from.width/2,y=from.top+from.height/2
  const dx=r.left+r.width/2-x,dy=r.top+r.height*.48-y
- await el.animate([{opacity:0,translate:'-50% -50%',scale:1.12},{opacity:1,offset:.15},{opacity:1,translate:'calc(-50% + '+dx+'px) calc(-50% + '+dy+'px)',scale:.65}],{duration:270,easing:'ease-in',fill:'both'}).finished
- el.remove()
+ for(let j=0;j<4;j++)lightDot(color,8-j*1.6,x,y,[{opacity:0},{opacity:1,offset:.18},{transform:'translate('+dx+'px,'+dy+'px)',opacity:.9}],190,j*14)
+ await wait(220)
 }
