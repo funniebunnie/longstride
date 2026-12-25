@@ -270,3 +270,25 @@ footer{padding-inline:6px}
 .foe .mon{inset:-6px -9% 43px}
 .foe:only-child .mon{inset:-6px -4% 38px}
 @media(max-height:700px){#party .foe em{margin-bottom:0;padding:0 6px;line-height:14px}.foe .mon{inset:-8px -9% 45px}.foe:only-child .mon{inset:-6px -4% 40px}}
+
+/* Keep the choice row and launch control anchored across all kits. */
+#abilities{display:grid;grid-template-columns:minmax(0,1fr)}
+#abilities span{align-self:stretch}
+#abilities span:nth-child(3n) strong{color:#d4adff}
+#begin{white-space:nowrap}
+#modal:has(#lodge){overflow-anchor:none}
+#totals span{background:radial-gradient(ellipse at bottom,color-mix(in srgb,currentColor 20%,#0b1422),#0c1624 90%);border-color:color-mix(in srgb,currentColor 40%,#08101d)}
+#totals b{font-weight:900;font-family:system-ui;text-shadow:0 2px 0 #0008,0 0 10px color-mix(in srgb,currentColor 38%,transparent)}
+#totals span[data-groups] b{font-size:16px;color:#fff3cc}
+#grid .surge{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:14;pointer-events:none;background:radial-gradient(ellipse at center,#040711f7 1%,#080f1fe8 38%,transparent 76%);color:var(--tint)}
+.surge strong,.surge em{text-transform:uppercase;font:900 13px system-ui;letter-spacing:.16em;color:white;text-shadow:0 2px 5px #000}
+.surge strong{color:var(--tint);font-size:16px}
+.surge b,.volley{font:italic 1000 clamp(62px,19vw,86px)/1.25 system-ui;letter-spacing:-.06em;padding-right:.1em;-webkit-text-stroke:5px #110e1d;paint-order:stroke fill;text-shadow:0 4px #0f0b19,0 0 30px currentColor}
+.volley{position:fixed;z-index:50;pointer-events:none}
+#scene .number{font-family:system-ui;font-style:italic;font-weight:1000;font-size:clamp(23px,7.8vw,39px)}
+#health,#timer{white-space:nowrap}
+#hp .row{gap:2px}
+@media(max-height:760px),(max-width:380px){
+ #health,#timer{font-size:11px}
+ #hint{font-size:11px;padding-inline:5px}
+}

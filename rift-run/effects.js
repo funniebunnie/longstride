@@ -107,3 +107,15 @@ function burstLight(i,storm,count){
  }
  if(count>=5&&(!storm||i===team.findIndex(e=>e.hp)||i===0))$('party').animate([{scale:1},{scale:1.046,offset:.27},{scale:1.046,offset:.42},{scale:1}],375)
 }
+
+// The large total travels independently of the bounded counter.
+async function sendPower(from,dest,text,color){
+ const r=dest.getBoundingClientRect(),el=document.createElement('b')
+ el.className='volley';el.textContent=text
+ const x=from.left+from.width/2,y=from.top+from.height/2
+ el.style.cssText='left:'+x+'px;top:'+y+'px;color:'+color
+ document.body.append(el)
+ const dx=r.left+r.width/2-x,dy=r.top+r.height*.48-y
+ await el.animate([{opacity:0,translate:'-50% -50%',scale:1.12},{opacity:1,offset:.15},{opacity:1,translate:'calc(-50% + '+dx+'px) calc(-50% + '+dy+'px)',scale:.65}],{duration:270,easing:'ease-in',fill:'both'}).finished
+ el.remove()
+}
