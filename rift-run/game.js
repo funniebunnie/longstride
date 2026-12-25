@@ -1,6 +1,6 @@
 
 let ctx,clip,enabled=true
-const audioData=fetch('./crystal.wav').then(r=>r.arrayBuffer())
+const audioData=fetch('./crystal.wav',{priority:'low'}).then(r=>r.arrayBuffer())
 const sounds={}
 function fx(name,rate=1,delay=0,volume=.55){
  if(!enabled||!sounds[name])return
@@ -42,10 +42,35 @@ function abilityInfo(k){
 function canStart(i){
  return cells.includes(i)&&playable(b[i])&&(i===hero||kind===1||kind===3&&b[i]===0||kind===4&&(Y(i)===0||Y(i)===4))
 }
-function token(k){return '<span class="hunterSprite" aria-hidden="true" style="background-image:url(./forge/'+hunters[k]+'-idle.webp)"></span>'}
+const cached=new Map()
+function warm(url,priority='low'){
+ if(cached.has(url))return
+ const img=new Image()
+ img.fetchPriority=priority
+ img.src=url
+ cached.set(url,img)
+ img.decode().catch(()=>cached.delete(url))
+}
+function prepare(id){
+ const key=monsters[id].key
+ warm('./motion/'+(idleSheet[id]||key)+'.webp','high')
+ if(fullSheets.has(id))warm('./motion/'+key+'.webp')
+ else for(const pose of ['attack','hurt','die'])warm('./art/'+key+'-'+pose+'1.webp')
+}
+function token(k){
+ const url='./motion/'+hunters[k]+'-idle.webp'
+ const loaded=cached.get(url)?.naturalWidth
+ if(!loaded){
+   warm(url,'high')
+   cached.get(url).addEventListener('load',()=>{
+     document.querySelectorAll('[data-token="'+k+'"]').forEach(el=>el.classList.remove('waiting'))
+   },{once:true})
+ }
+ return '<span data-token="'+k+'" class="hunterSprite'+(loaded?'':' waiting')+'" aria-hidden="true" style="--strip:url('+url+');--still:url('+hunterStills[k]+')"></span>'
+}
 function selectHero(){
  let chosen=kind
- modal.innerHTML='<section id="lodge"><div id="vista"><div id="figure"></div><small>LONGSTRIDE &nbsp; ✦ &nbsp; RIFT RUN</small><h2>Choose your hunter</h2><div id="legend"></div></div><nav aria-label="Hunters">'+pilots.map((name,k)=>'<button class="choice" aria-label="'+name+'">'+avatar(k)+'</button>').join('')+'</nav><article id="abilities"></article><button id="begin"></button><button id="practice">Boss practice ↗</button></section>'
+ modal.innerHTML='<section id="lodge"><div id="vista"><div id="figure"></div><small>ORBWARD &nbsp; ✦ &nbsp; RIFT RUN</small><h2>Choose your hunter</h2><div id="legend"></div></div><nav aria-label="Hunters">'+pilots.map((name,k)=>'<button class="choice" aria-label="'+name+'">'+avatar(k)+'</button>').join('')+'</nav><article id="abilities"></article><button id="begin"></button><button id="practice">Boss practice ↗</button></section>'
  const choices=[...modal.querySelectorAll('.choice')]
  $('vista').insertAdjacentHTML('beforeend','<button id="nextHunter" aria-label="Next hunter">›</button><button id="prevHunter" aria-label="Previous hunter">‹</button>')
  $('nextHunter').onclick=()=>choices[(chosen+1)%5].click()
@@ -72,9 +97,11 @@ function selectHero(){
  $('begin').onclick=()=>{unlock();modal.close();kind=chosen;start(-1,true)}
  $('practice').onclick=()=>bossPicker(chosen)
  preview(chosen);modal.showModal()
+ for(const name of hunters)warm('./motion/'+name+'-idle.webp')
+ warm('./motion/icons.webp');warm('./forge/map.webp')
 }
-function sky(){return n===4&&route[n]===0}
-function wind(){return n===4&&route[n]===1}
+function sky(){return n===FINAL&&route[n]===0}
+function wind(){return n===FINAL&&route[n]===1}
 const pulls=[['↑','Up',0,-1],['→','Right',1,0],['↓','Down',0,1],['←','Left',-1,0]]
 const gravity=(offset=0)=>pulls[sky()?(turn+offset)%4:2]
 function showPull(){
@@ -88,15 +115,6 @@ function showPull(){
  hud.innerHTML='<b>'+arrow+' Gravity '+name+'</b><i>'+arrow+' '+arrow+' '+arrow+'</i><span>Next '+next[0]+' '+next[1]+'</span>'
 }
 
-function pushDir(){return wind()&&turn%3!==1?(turn%3===0?1:-1):0}
-function push(i,dir){
- for(let j=0;j<2&&dir;j++){
- let to=i+dir
- if(!adj(i).includes(to)||!playable(b[to]))break
- i=to
- }
- return i
-}
 function shape(a,end){
  let chosen=a[end],size=0
  if(!playable(chosen))return chosen
@@ -126,6 +144,7 @@ perks.push(
  ['Prism engine','Echo matches also generate 2 mana per wave.'],
  ['Chain reaction','A group of 5 or more blasts every enemy for 2 damage.'],
  ['Mirror blade','Match Strike and Guard in the same wave to deal 2 damage to every enemy.'])
+perks.push(['Honed edge','+1 damage per Strike group for this run.'],['Iron rim','+1 block per Guard group for this run.'],['Live wire','+1 damage to each foe per Storm group for this run.'])
 let b,hp,foe,n,turn,stars,shield,best,rounds,wall,hints,bag,drag,busy=false,hint=[],snap,broke,base=10,boost=false,team,target,route,bonus=0
 // Every hunt that can appear at each stage: name, monsters, tip and place. A run draws one start, then connected lanes.
 const hunts=[
@@ -133,15 +152,21 @@ const hunts=[
  [['Stone Steps',[1],'Watch for the slam after Stonehide charges.',1],['Silk Hollow',[2,0],'The Weaver plants a mine every turn. Clear beside it.',2],['Briar Den',[13,8],'Watch for the bite after Thornmaw charges.',0],['Bat Cave',[10,9,10],'Lightning hits the whole pack.',6]],
  [['Twin Gates',[3,5],'The Mender heals allies.',3],['Wolf Den',[0,0,0],'Three staggered attacks. Lightning hits the whole pack.',4],['Fox Shrine',[12,11],'Shardeye charges for two turns, then fires.',0],['Spore Glade',[8,5,8],'The Mender heals allies.',2]],
  [['Deep Quarry',[1,2],'Defeat the Weaver to stop new mines.',5],['High Keep',[3,0,5],'A Mender and two attackers.',6],['Dune Sea',[7,15,7],'Two Emberlings guard the Dunestinger.',1],['Frozen Crypt',[14,10],'Watch for the scythe after the Frost Reaper charges.',4],['Cinder Pit',[16],'Every third attack is huge. Save Guard for it.',5]],
- [['Rift Summit',[4],'Gravity rotates clockwise each turn.',7],['Gale Spire',[4],'Gale King pushes you on each hit.',8]]
+ [['Rift Summit',[4],'Gravity rotates clockwise each turn.',7],['Gale Spire',[4],'Gale King charges before a 13 damage strike.',8]]
 ]
+// Two extra encounter pools before the mini-boss fork.
+hunts.splice(3,0,
+ [['Sunken Shrine',[3,11],'Break a wall before Shardeye fires.',3],['Razorwood',[13,10],'Watch the charged bite.',0],['Ash Market',[12,7,9],'Storm hits the whole pack.',5],['Frost Steps',[14],'Guard against the scythe.',4]],
+ [['Glass Canyon',[15,11],'Shardeye fires after two charges.',1],['Hollow Court',[1,5],'The Mender keeps Stonehide alive.',2],['Silken Vale',[2,12],'Clear beside mines for extra damage.',6],['Moonlit Pass',[0,8,0],'Storm hits all three.',4]])
+const FINAL=hunts.length-1
+const rareStock=()=>[10,11,12,13,14].filter(i=>!has(i)).length
 let practice=false
-const roads=[[[0,1],[1],[1,2]],[[0],[0,1],[1,2]],[[0,1],[1],[1,2]],[[0],[0,1],[1]]]
+const roads=[[[0,1],[1],[1,2]],[[0],[0,1],[1,2]],[[0,1],[1],[1,2]],[[0],[0,1],[1,2]],[[0,1],[1],[1,2]],[[0],[0,1],[1]]]
 function pickHunts(){
  return hunts.map((all,k)=>{
-   const list=k===4?all:shuffled(all.slice(0,k===3?4:all.length))
-   if(k===3)list.splice(1,0,all[4])
-   const types=[['Hunt','Mystery','Elite'],['Elite','Hunt','Mystery'],['Hunt','Mystery','Elite'],['Hunt','Wyrm','Hunt'],['Rift King','Gale King']][k]
+   const list=k===FINAL?all:shuffled(all.slice(0,k===FINAL-1?4:all.length))
+   if(k===FINAL-1)list.splice(1,0,all[4])
+   const types=[['Hunt','Mystery','Elite'],['Elite','Hunt','Mystery'],['Hunt','Mystery','Elite'],['Mystery','Elite','Hunt'],['Hunt','Mystery','Elite'],['Hunt','Wyrm','Hunt'],['Rift King','Gale King']][k]
    return types.map((type,i)=>{
      const event=type==='Mystery'?(roll(2)?'Spring':'Ambush'):type
      const elite=event==='Elite'||event==='Ambush'
@@ -149,7 +174,7 @@ function pickHunts(){
    })
  })
 }
-const maxLife=(id,k,r)=>healthOf[id]+k+(r.elite?4:0)
+const maxLife=(id,k,r)=>Math.ceil(healthOf[id]*1.15)+k+(r.elite?4:0)
 let paths=pickHunts()
 const has=i=>bag.includes(i),secs=()=>base+(kind===0?3:0)+(has(7)?1:0)+bonus,room=()=>paths[n][route[n]]
 function plan(e){
@@ -179,9 +204,9 @@ function updateParty(){
  btn.querySelector('b').textContent=(i===target?'▸ ':'')+(wind()?'Gale King':enemies[e.id])+' · '+e.hp
  btn.querySelector('.wound').style.width=btn.querySelector('i').style.width=e.hp/e.max*100+'%'
  })
- $('rule').classList.toggle('danger',sky()||!!pushDir())
+ $('rule').classList.toggle('danger',sky())
  showPull()
- $('rule').textContent=sky()?'Rift King · Gravity rotates after each turn':wind()?(pushDir()?'Knockback '+(pushDir()>0?'→ right':'← left')+' 2 · Fully block to resist':'Charging · No knockback this turn'):wall.length?'Match against a wall to break that section.':b.includes(5)?'Match beside a rock to break it.':room()[2]
+ $('rule').textContent=sky()?'Rift King · Gravity rotates after each turn':wall.length?'Match against a wall to break that section.':b.includes(5)?'Match beside a rock to break it.':room()[2]
 }
 
 
@@ -209,6 +234,12 @@ for(let q of g){let k=a[q[0]],extra=q.length-3
  if(k===8)wild+=2+extra
 }
 const base=[atk,def,all]
+for(const group of g){
+ const type=a[group[0]]
+ if(type===0&&has(15))atk++
+ if(type===1&&has(16))def++
+ if(type===2&&has(17))all++
+}
 let rows=kind===0?rowCount(a,hit):0
 const types=g.map(q=>a[q[0]]),swords=types.filter(k=>k===0).length
 const columns=kind===4?range(6).filter(x=>range(5).every(y=>hit.includes(x+6*y)&&a[x+6*y]===a[x])).length:0
@@ -404,6 +435,7 @@ function plant(){
  return i
 }
 function setup(retry=false){
+ room()[1].forEach(id=>prepare(wind()?6:id));warm('./forge/chest.webp')
  $('crest').innerHTML=avatar(kind)
  $('crest').setAttribute('aria-label',pilots[kind]+' abilities')
  $('crest').onclick=()=>{if(!drag&&!busy)$('help').click()}
@@ -427,7 +459,7 @@ function setup(retry=false){
 function start(boss=-1,depart=false){
  practice=boss>=0
  bonus=0;hero=14;bag=[];best=rounds=0;hp=48
- n=practice?4:0;route=practice?[-1,-1,-1,-1,boss]:[0];paths=pickHunts()
+ n=practice?FINAL:0;route=practice?[...Array(FINAL).fill(-1),boss]:[0];paths=pickHunts()
  if(!practice&&typeof location!=='undefined'&&new URLSearchParams(location.search).has('showcase')){
    paths[0][0]=Object.assign(['Torchlight Gate',[0,7,9],'Tap a foe to aim. Storm hits all three.',0],{type:'Hunt',event:'Hunt',elite:false,rare:0})
  }else if(depart&&!practice){n=-1;route=[];return mapView(true)}
@@ -447,7 +479,7 @@ let pos=p.at(-1),face=kind===2&&p.length>1?shape(b,pos):b[pos]
 grid.innerHTML=b.map((k,i)=>`<div class="${pos===i?'here '+(face!==k?'changing ':''):''}${k===8?'prism ':k===5?'rock ':k===6?'mine ':''}${wall.includes(i)?'wall ':''}${v.hit.includes(i)?'match':''}">${gems[pos===i?face:k]||''}${i===pos?'<span class="pilot '+['','fly','shift','duel','storm'][kind]+'">'+avatar(kind)+'</span>':''}</div>`).join('')+`<svg id=trail viewBox="0 0 360 300"><polyline points="${pts}" fill="none" stroke="${hint.length?'white':'#ffdb7d'}" stroke-width="${hint.length?5:3}" opacity=".8" stroke-dasharray="${hint.length?'8 5':'3 6'}"/>${hint.length?hint.map((i,j)=>`<circle cx="${X(i)*60+30}" cy="${Y(i)*60+30}" r="9" fill="#0e182e"/><text x="${X(i)*60+30}" y="${Y(i)*60+34}" fill="white" font-size="11" text-anchor="middle">${j}</text>`).join(''):''}</svg>`
 if(!busy)showHealth(shield)
 $('bar').style.width=$('chip').style.width=hp/48*100+'%'
-$('stage').textContent=practice?'· Test':(n+1)+'/5';$('timer').textContent=secs()+'s'
+$('stage').textContent=practice?'· Test':(n+1)+'/'+hunts.length;$('timer').textContent=secs()+'s'
 if(!drag)updateParty()
 if(!busy){
  let data=drag?v:previous||{atk:0,all:0,def:shield,seconds:0}
@@ -525,7 +557,7 @@ async function end(cancel=false){
 if(!drag)return;$('held').hidden=true;let {a,path:p}=drag;drag=null;$('clock').style.width='100%'
 if(!cancel&&kind===2&&p.length>=2)b[p.at(-1)]=shape(b,p.at(-1))
 if(cancel||p.length<2||!groups(b).length){b=a;render(cancel||p.length===1?undefined:'No match · Try a different route');return}
-hero=p.at(-1);let blown=0,broken=0;busy=true;hint=[];let total=0,count=0,depth=0,all=0,seconds=0,wild=0,base=[0,0,0]
+hero=p.at(-1);let broken=0;busy=true;hint=[];let total=0,count=0,depth=0,all=0,seconds=0,wild=0,base=[0,0,0]
 fast=false;previous=null;mainEl.classList.add('resolving');mainEl.style.setProperty('--heat',0)
 // Keep the release preview until each group is collected.
 const opening=powered(score(b,p))
@@ -628,7 +660,7 @@ if(all&&team.some(e=>e.hp)){
  await beat(1050)
 }
 let victim=team[target]
-if(bonus&&!(n===4&&!team.some(e=>e.hp))){
+if(bonus&&!(n===FINAL&&!team.some(e=>e.hp))){
  mark(2,'Time · Next move','Next move '+secs()+'s')
  $('timer').textContent=secs()+'s'
  if(!reduced)$('timer').animate([{scale:'1.8',color:'#fff'},{scale:'1'}],520)
@@ -678,7 +710,6 @@ for(const [j,i] of attacks.entries()){
  actor.classList.remove('acting')
 }
 shield=has(9)?Math.min(3,remaining):0
-if(lost&&hp&&pushDir()){let old=hero;hero=push(hero,pushDir());blown=hero-old}
 if(hp&&raw&&guard>=raw&&has(0)&&victim.hp){
  impact(target,2,combatColors[0]);updateParty();phase('Thorns','Full block · Return 2 damage');await beat(1080)
 }
@@ -704,8 +735,7 @@ if(!foe&&hp){
 for(const box of $('totals').children)delete box.dataset.groups
 previous={...result,seconds};busy=false;mainEl.classList.remove('resolving');mainEl.style.removeProperty('--heat');render()
 for(let i of fresh)if(!reduced)gem(i).animate([{transform:'scale(.1) rotate(-90deg)'},{transform:'scale(1.17)'},{transform:'none'}],300)
-if(blown){$('tip').textContent='Blown '+(blown>0?'right':'left')+' '+Math.abs(blown)+' spaces';if(!reduced)grid.querySelector('.pilot').animate([{transform:'translateX('+(-blown*grid.clientWidth/6)+'px)'},{transform:'none'}],290)}
-else if(broken)$('tip').textContent='Broke '+broken+(broken===1?' obstacle':' obstacles')
+if(broken)$('tip').textContent='Broke '+broken+(broken===1?' obstacle':' obstacles')
 if(!foe||!hp)finish()
 }
 
@@ -715,11 +745,11 @@ if(!foe||!hp)finish()
 
 
 
-function menu(title,body,options){modal.innerHTML='<small>LONGSTRIDE  /  RIFT RUN</small><h2>'+title+'</h2>'+body;for(let [name,fn] of options){let btn=document.createElement('button');btn.innerHTML=name;btn.onclick=()=>{modal.close();fn()};modal.append(btn)}modal.showModal()}
+function menu(title,body,options){modal.innerHTML='<small>ORBWARD  /  RIFT RUN</small><h2>'+title+'</h2>'+body;for(let [name,fn] of options){let btn=document.createElement('button');btn.innerHTML=name;btn.onclick=()=>{modal.close();fn()};modal.append(btn)}modal.showModal()}
 modal.oncancel=e=>{if(!hp||!foe||modal.querySelector('#lodge,.bossPick,.vault,#dungeon.choosing'))e.preventDefault()}
 function bossPicker(chosen){
  menu('Boss practice','<div class="bossPick">'+pilots[chosen]+' · 48 HP · Full mana · No relics</div>',
-   hunts[4].map((r,i)=>['<div class="bossRow"><img alt="" src="./art/'+monsters[i?6:4].key+'-idle1.webp"><div><b>'+enemies[i?6:4]+'</b><span>'+r[2]+'</span></div></div>',()=>{
+   hunts[FINAL].map((r,i)=>['<div class="bossRow"><img alt="" src="./art/'+monsters[i?6:4].key+'-idle1.webp"><div><b>'+enemies[i?6:4]+'</b><span>'+r[2]+'</span></div></div>',()=>{
      unlock();kind=chosen;start(i)
    }]).concat([['← Choose hunter',()=>{kind=chosen;selectHero()}]]))
 }
@@ -729,15 +759,15 @@ function mapView(pick=false){
  const next=origin?[0,1,2]:roads[n]?.[route[n]]||[]
  const floor=pick?n+1:n
  let selected=next[0],travelling=false
- const lanes=[[17,50,83],[21,53,84],[16,46,80],[20,51,83],[27,73]]
- const x=(k,i)=>k<0?50:lanes[k][i],y=k=>92-16.5*(k+1)
+ const lanes=[[17,50,83],[21,53,84],[16,46,80],[20,51,83],[16,46,80],[20,51,83],[27,73]]
+ const x=(k,i)=>k<0?50:lanes[k][i],y=k=>94-12.5*(k+1)
  const hereX=x(n,route[n]),hereY=y(n)
  let trails='',nodes=''
  function trail(k,i,j){
    const walked=route[k+1]===j&&(k<0||route[k]===i)
    const open=pick&&k===n&&(origin||i===route[n])
    const ax=x(k,i),ay=y(k),bx=x(k+1,j),by=y(k+1)
-   const d='M'+ax+' '+ay+' C'+ax+' '+(ay-7)+' '+bx+' '+(by+7)+' '+bx+' '+by
+   const d='M'+ax+' '+ay+' C'+ax+' '+(ay-4.5)+' '+bx+' '+(by+4.5)+' '+bx+' '+by
    trails+='<path d="'+d+'" class="'+(walked?'walked':open?'open':'future')+'" '+(open?'data-trail="'+j+'"':'')+'/>'
  }
  for(let j=0;j<3;j++)trail(-1,0,j)
@@ -745,9 +775,9 @@ function mapView(pick=false){
    const here=route[k]===i,available=pick&&k===floor&&next.includes(i)
    for(const j of roads[k]?.[i]||[])trail(k,i,j)
    const hidden=r.type==='Mystery'&&!here
-   const key=monsters[k===4&&i?6:r[1][0]].key
+   const icon=k===FINAL&&i?6:r[1][0]
    const name=here&&k===n?'You':here?'Cleared':r.type
-   nodes+='<button class="stop '+(here?'visited ':'')+(hidden?'fog ':r.rare?'rarePath ':'')+'" style="left:'+x(k,i)+'%;top:'+y(k)+'%" '+(available?'data-road="'+i+'"':'disabled')+'><i>'+(hidden?'?':here?'✓':'<img alt="" src="./art/'+key+'-idle1.webp">')+'</i><b>'+name+'</b></button>'
+   nodes+='<button class="stop '+(here?'visited ':'')+(hidden?'fog ':r.rare?'rarePath ':'')+'" style="left:'+x(k,i)+'%;top:'+y(k)+'%" '+(available?'data-road="'+i+'"':'disabled')+'><i>'+(hidden?'?':here?'✓':'<span class="mapIcon" style="background-position:'+icon*6.25+'% center"></span>')+'</i><b>'+name+'</b></button>'
  }))
  modal.innerHTML='<section id="dungeon" class="'+(pick?'choosing':'')+'"><header><strong>'+(origin?'Choose your trail':pick?'Choose a path':'Hunt map')+'</strong><b>'+hp+' / 48 HP</b></header><div id="pan" tabindex="0" aria-label="Scroll up to see the bosses"><div class="terrain"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g>'+trails+'</g></svg>'+nodes+'<div class="camp">Trailhead</div><div id="walker" style="left:'+hereX+'%;top:'+hereY+'%">'+token(kind)+'</div></div></div><div id="scout" aria-live="polite"></div><button id="enter"></button></section>'
  const pan=$('pan'),walker=$('walker'),terrain=pan.firstElementChild
@@ -757,9 +787,10 @@ function mapView(pick=false){
    const k=floor,r=paths[k][i]
    modal.querySelectorAll('[data-road]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.road===i))
    modal.querySelectorAll('[data-trail]').forEach(p=>p.classList.toggle('chosen',+p.dataset.trail===i))
+   if(pick)r[1].forEach(id=>prepare(k===FINAL&&i?6:id))
    const mystery=pick&&r.type==='Mystery'
-   const reward=k===4?r[2]:r.rare===3?'Mini-boss · Choose from three rare relics':r.elite?'Elite · +1 per hit · Guaranteed rare option':'Hunt · Choose one of three relics'
-   const details=r[1].map((id,j)=>enemies[k===4&&i?6:id]+' '+(pick?maxLife(id,k,r):team[j].hp)+' HP').join(' · ')
+   const reward=k===FINAL?r[2]:r.rare===3?'Mini-boss · '+Math.min(3,rareStock())+' rare choices · Either boss':r.elite?'Elite · +1 per hit'+(rareStock()?' · Guaranteed rare option':' · All rare relics owned'):'Hunt · Choose one of three relics'
+   const details=r[1].map((id,j)=>enemies[k===FINAL&&i?6:id]+' '+(pick?maxLife(id,k,r):team[j].hp)+' HP').join(' · ')
    $('scout').innerHTML=mystery?'<b>Beyond the mist</b><span>A spring '+(origin?'grants 2 extra starting mana':'restores up to 8 HP')+' before a hunt, or an elite ambush offers a rare relic.</span>':
     '<b>'+r[0]+'</b><span>'+details+'</span><span>'+reward+'</span>'
    $('enter').textContent=pick?(mystery?'Enter the mist': 'Enter '+r[0])+'  →':'Resume hunt'
@@ -795,7 +826,7 @@ function mapView(pick=false){
    const event=room().event,gain=event==='Spring'&&n>0?Math.min(8,48-hp):0
    hp+=gain
    setup()
-   if(room().type==='Mystery')menu(event==='Spring'?'Hidden spring':'Ambush!', '<p>'+(event==='Spring'?(n===0?'Gained 2 starting mana.':'Recovered '+gain+' HP.'):'Elite enemies deal +1 per hit. A rare relic awaits.')+'</p><p>'+room()[0]+' · '+room()[2]+'</p>',[['Fight',()=>{}]])
+   if(room().type==='Mystery')menu(event==='Spring'?'Hidden spring':'Ambush!', '<p>'+(event==='Spring'?(n===0?'Gained 2 starting mana.':'Recovered '+gain+' HP.'):'Elite enemies deal +1 per hit.')+'</p><p>'+room()[0]+' · '+room()[2]+'</p>',[['Fight',()=>{}]])
  }
  preview(pick?selected:route[n])
  modal.showModal()
@@ -807,9 +838,10 @@ function finish(){
  let stat='<p>'+lastTurn+'</p><p>'+rounds+' turns · Best chain '+best+'</p>'
  if(practice)return menu((wind()?'Gale King':'Rift King')+(hp?' defeated':' · Defeat'),stat,[['Practice again',()=>start(route[n])],['Switch boss',()=>bossPicker(kind)],['Choose hunter',selectHero]])
  if(!hp)return menu('The trail ends here',stat,[['Retry wave · at least 24 HP',()=>setup(true)],['New run',selectHero]])
- if(n===4)return menu((wind()?'Gale King defeated':'Rift King defeated'),stat+'<p>'+hp+' HP left · '+bag.map(i=>perks[i][0]).join(' · ')+'</p>',[['Hunt again',selectHero]])
- const pool=range(perks.length).filter(i=>!has(i)).map(i=>({i,key:Math.random()**(1/(i<5?4:i<10?2:1))})).sort((a,b)=>b.key-a.key).map(x=>x.i)
- const guaranteed=pool.filter(i=>i>=10).slice(0,room().rare)
+ if(n===FINAL)return menu((wind()?'Gale King defeated':'Rift King defeated'),stat+'<p>'+hp+' HP left · '+bag.map(i=>perks[i][0]).join(' · ')+'</p>',[['Hunt again',selectHero]])
+ const rare=i=>i>=10&&i<15
+ const pool=range(perks.length).filter(i=>!has(i)).map(i=>({i,key:Math.random()**(1/(rare(i)?1:i<5||i===15?4:2))})).sort((a,b)=>b.key-a.key).map(x=>x.i)
+ const guaranteed=pool.filter(rare).slice(0,room().rare)
  const choices=uniq(guaranteed.concat(pool)).slice(0,3)
  const icons=[
  'M2 5l8 6 2-9 3 9 7-6-4 12-6 5-6-5Z',
@@ -828,7 +860,8 @@ function finish(){
  'M2 16a6 6 0 1 1 12 0 6 6 0 1 1-12 0ZM10 9l4-3 4 2 2-4M16 1l1 2M21 10l2 1',
  'M5 15 16 3l6-1-1 6L9 19ZM3 12l9 9M2 22l5-5'
  ]
- const rarity=i=>i<5?'Common':i<10?'Uncommon':'Rare'
+ icons.push('M10 16V6l3-5 3 5v10h4v2h-6v5h-2v-5H6v-2Z','M3 4l9-3 9 3v8l-9 10-9-10ZM7 9h10M12 5v9','M10 1h10l-7 9h8L5 23l5-10H3Z')
+ const rarity=i=>rare(i)?'Rare':i<5||i===15?'Common':'Uncommon'
  const demo=new URLSearchParams(location.search).has('relic')
  menu('Choose one relic','<div class="vault" aria-hidden="true"><img src="./forge/chest.webp" alt=""><div></div></div>',choices.map(i=>[
    '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></i><div><small>'+rarity(i)+'</small><b>'+perks[i][0]+'</b><span>'+perks[i][1]+'</span></div>',
@@ -894,7 +927,7 @@ function cast(){
  if(!reduced)changed.forEach((i,j)=>gem(i).animate([{transform:'scale(.4)',filter:'brightness(2)'},{transform:'scale(1.09)'},{transform:'none'}],{duration:270,delay:j*6,fill:'backwards'}))
 }
 $('burst').onclick=cast
-$('help').onclick=()=>menu(pilots[kind]+' · XXI','<p>'+abilityInfo(kind)+'</p><p>Your hunter rides a real tile. The tile can match and refill beneath you. Landings carry through fights. Tap an outlined orb to change your start. Move horizontally or vertically. Only straight lines of 3 or more clear. Your passive counts cascades. Shifter picks one color on release, preferring the original in a tie. Cascades use normal tiles.</p><p>Echo crystals match only each other. The purple + numbers beside the labels show the Echo bonus already included. Three add 2 Strike, 2 Guard and 1 Storm to powers you matched during the same turn, including cascades. Each extra crystal adds 1 to the Strike and Guard bonus. Storm gets half the total bonus, rounded up.</p><p>Pause during combat to step through each effect by tapping the board. Tap Auto to resume. The totals show the previous turn until you start a drag. Mana always shows your current charge.</p><p>Tap a target, then drag on the board to move your hunter. Line up 3 or more. Backtrack to undo. Release to attack. Empty moves reset.</p><p><b>Orange sword</b> · 5 to target<br><b>Blue shield</b> · 5 block this turn<br><b>Green bolt</b> · 3 to each foe<br><b>Purple star</b> · 2 mana. Cast your skill before moving. It changes orbs without starting the timer or clearing matches. Rocks and mines stay in place.<br><b>Amber hourglass</b> · Three add 2 seconds to your next move. Each extra orb adds 1 second. Groups and cascades stack up to +5s. Time carries into the next room and expires after one successful move.</p><p>Longer lines add power. At 3 combos get 1 mana. At 5 or more get 2 mana total. Two hints per wave, including retries. Combos never restore hints. Start each fight with 2 mana before relics. Your skill cost is your mana cap.</p><p>Match directly beside a rock or either side of a wall segment to break it. A wall blocks both movement and matches until then. When a mine falls onto your hunter, it becomes a fresh orb. The Rift King rotates gravity clockwise after every turn. Follow the arrows above the board. All cascades in one turn use the same direction. Fully block the Gale King to prevent knockback. Clear beside a mine for 4 target damage. Up to seven mines. Attacks grow after turn 7. HP carries between fights. Later mystery springs restore up to 8 HP. Follow a connected path. Elite fights add 4 HP per foe and 1 damage per hit, with a guaranteed rare option. Defeat the Magma Wyrm to choose from three rare relics and keep both final bosses available.</p>'+bag.map(i=>'<p><b>'+perks[i][0]+'</b> '+perks[i][1]+'</p>').join(''),[['Resume',()=>{}],['Move timer · '+base+'s ↻',()=>{base=base===10?12:base===12?8:10;render();$('help').click()}],['Change hunter · restart',selectHero]])
+$('help').onclick=()=>menu(pilots[kind]+' · XXII','<p>'+abilityInfo(kind)+'</p><p>Your hunter rides a real tile. The tile can match and refill beneath you. Landings carry through fights. Tap an outlined orb to change your start. Move horizontally or vertically. Only straight lines of 3 or more clear. Your passive counts cascades. Shifter picks one color on release, preferring the original in a tie. Cascades use normal tiles.</p><p>Echo crystals match only each other. The purple + numbers beside the labels show the Echo bonus already included. Three add 2 Strike, 2 Guard and 1 Storm to powers you matched during the same turn, including cascades. Each extra crystal adds 1 to the Strike and Guard bonus. Storm gets half the total bonus, rounded up.</p><p>Pause during combat to step through each effect by tapping the board. Tap Auto to resume. The totals show the previous turn until you start a drag. Mana always shows your current charge.</p><p>Tap a target, then drag on the board to move your hunter. Line up 3 or more. Backtrack to undo. Release to attack. Empty moves reset.</p><p><b>Orange sword</b> · 5 to target<br><b>Blue shield</b> · 5 block this turn<br><b>Green bolt</b> · 3 to each foe<br><b>Purple star</b> · 2 mana. Cast your skill before moving. It changes orbs without starting the timer or clearing matches. Rocks and mines stay in place.<br><b>Amber hourglass</b> · Three add 2 seconds to your next move. Each extra orb adds 1 second. Groups and cascades stack up to +5s. Time carries into the next room and expires after one successful move.</p><p>Longer lines add power. At 3 combos get 1 mana. At 5 or more get 2 mana total. Two hints per wave, including retries. Combos never restore hints. Start each fight with 2 mana before relics. Your skill cost is your mana cap.</p><p>Match directly beside a rock or either side of a wall segment to break it. A wall blocks both movement and matches until then. When a mine falls onto your hunter, it becomes a fresh orb. The Rift King rotates gravity clockwise after every turn. Follow the arrows above the board. All cascades in one turn use the same direction. The Gale King charges before his heavy strike. Clear beside a mine for 4 target damage. Up to seven mines. Attacks grow after turn 7. HP carries between fights. Later mystery springs restore up to 8 HP. Follow a connected path. Elite fights add 4 HP per foe and 1 damage per hit, with a guaranteed rare option. Defeat the Magma Wyrm to see up to three unowned rare relics and keep both final bosses available.</p>'+bag.map(i=>'<p><b>'+perks[i][0]+'</b> '+perks[i][1]+'</p>').join(''),[['Resume',()=>{}],['Move timer · '+base+'s ↻',()=>{base=base===10?12:base===12?8:10;render();$('help').click()}],['Change hunter · restart',selectHero]])
 
 
 
@@ -907,4 +940,4 @@ let top=-Infinity,path=[]
 for(let t=0;t<350;t++){let a=b.slice(),p=[choose(cells.filter(canStart))]
 for(let l=0;l<11;l++){let i=p.at(-1),j=choose(adj(i,true).filter(q=>a[q]!==5&&!p.includes(q)));if(j==null)break;swap(a,i,j);p.push(j);let v=score(a,p);if(!v.g.length)continue;let f=forecast(powered(v)),z=f.effective+timeGain(v.seconds)*.7-f.lost*1.3+v.g.length*1.5-p.length*.55;if(z>top){top=z;path=p.slice()}}}return path}
 $('hint').onclick=()=>{if(busy){manual=!manual;fast=false;playbackLabel();if(!manual)nextBeat?.();return}if(hint.length){hint=[];render();return}hint=suggest();if(hint.length){hints--;render('Follow 0 → '+(hint.length-1)+' · Start at zero')}else if(boost)render('No hint found · Your cast is still ready');else{do{for(let i of cells)if(playable(b[i]))b[i]=drawTile()}while(groups(b).length);render('No short route found · Board shuffled')}}
-start();if(new URLSearchParams(location.search).has('relic'))finish();else selectHero()
+if(new URLSearchParams(location.search).has('relic')){start();finish()}else selectHero()

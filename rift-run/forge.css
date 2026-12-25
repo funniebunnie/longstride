@@ -54,12 +54,12 @@ main>#scene{min-height:164px}
 #party .foe:before{content:'';position:absolute;bottom:45px;background:radial-gradient(ellipse,#220b13bf,transparent 68%);width:min(100%,170px);height:17px}
 #party .foe.dead:before{display:none}
 #party .mon{container-type:size;display:grid;place-items:end center}
-.strip{position:absolute;bottom:0;width:min(94cqw,calc(var(--side)*1cqh));aspect-ratio:1;pointer-events:none;background:var(--art) no-repeat 0 0/600% 100%;animation:idleFrames var(--speed) steps(6,jump-none) infinite;filter:drop-shadow(0 3px 1px #270c1c88)}
+.strip{position:absolute;bottom:0;width:min(94cqw,calc(var(--side)*1cqh));aspect-ratio:1;pointer-events:none;background:var(--art) no-repeat 0 0/1200% 100%;animation:idleFrames var(--speed) steps(12,jump-none) infinite;filter:drop-shadow(0 3px 1px #270c1c88)}
 .foe:nth-child(2) .strip{animation-delay:-.43s}
 .foe:nth-child(3) .strip{animation-delay:-.81s}
-.full .strip{background-size:600% 400%}
+.full .strip{background-size:1200% 400%}
 .single:not([data-frame=idle]) .strip{visibility:hidden}
-.full:not([data-frame=idle]) .strip{animation:actionFrames var(--action) steps(6,jump-none) both}
+.full:not([data-frame=idle]) .strip{animation:actionFrames var(--action) steps(12,jump-none) both}
 .full[data-frame=attack] .strip{background-position-y:33.33333%}
 .full[data-frame=hurt] .strip{background-position-y:66.66667%}
 .full[data-frame=die] .strip{background-position-y:100%}
@@ -173,7 +173,7 @@ body:has(#held:not([hidden])) #grid .here .pilot{opacity:.24}
 main.resolving #status{color:#e1bfa1;font-size:12px}
 @media(max-height:820px){#totals .firing b{font-size:27px}}
 @media(max-height:700px){#totals .firing b{font-size:23px}}
-.full[data-frame=idle] .strip{background-image:var(--idle);background-size:1200% 100%;animation-timing-function:steps(12,jump-none);width:min(94cqw,calc(var(--side)*.93cqh))}
+.full[data-frame=idle] .strip{background-image:var(--idle);background-size:2400% 100%;animation-timing-function:steps(24,jump-none);width:min(94cqw,calc(var(--side)*.93cqh))}
 
 /* Treasure vault */
 #modal:has(.vault){width:min(95vw,426px);padding:0 12px 14px;max-height:97dvh;overflow-x:hidden;scrollbar-width:none;overflow-anchor:none;background:radial-gradient(ellipse at top,#552838,#210e19 72%)}
@@ -200,7 +200,7 @@ main.resolving #status{color:#e1bfa1;font-size:12px}
 @keyframes treasureFloat{from{translate:0 -2px}to{translate:0 2px}}
 
 /* Hunter portraits and trail */
-.hunterSprite{display:block;aspect-ratio:1;background:no-repeat 0 center/500% 100%;animation:hunterBreath 1.04s steps(5,jump-none) infinite alternate;filter:drop-shadow(0 3px 1px #25091190);pointer-events:none}
+.hunterSprite{display:block;aspect-ratio:1;background:no-repeat 0 center/1000% 100%;animation:hunterBreath 1.04s steps(10,jump-none) infinite alternate;filter:drop-shadow(0 3px 1px #25091190);pointer-events:none}
 @keyframes hunterBreath{to{background-position-x:100%}}
 #vista #figure .hunterSprite{position:absolute;width:min(31%,15dvh);left:1%;bottom:3%;z-index:1}
 #vista #figure{z-index:0}
@@ -212,13 +212,13 @@ main.resolving #status{color:#e1bfa1;font-size:12px}
 #modal:has(#dungeon){width:min(97vw,460px);padding:10px}
 #dungeon header{color:#ffe5ab}
 #pan{height:clamp(268px,calc(95dvh - 215px),665px);overflow-y:auto;overscroll-behavior:contain;border:2px solid #b97b40;border-radius:12px;scrollbar-color:#b86b30 #532516;scrollbar-width:thin}
-#pan .terrain{height:max(825px,113dvh);background-size:100% 100%;border:none;border-radius:0;isolation:isolate}
+#pan .terrain{height:max(1090px,148dvh);background-size:100% 100%;border:none;border-radius:0;isolation:isolate}
 #pan .terrain svg{stroke-dasharray:none;stroke-linecap:round}
 #pan .future{stroke:#703b26;stroke-width:.65;stroke-dasharray:.55 1;opacity:.77}
 #pan .open{stroke:#823610;stroke-width:1;stroke-dasharray:.65 .8}
 #pan .chosen{stroke:#bb3615;stroke-width:1.35;stroke-dasharray:none;filter:drop-shadow(0 0 2px #ffff83)}
 #pan .walked{stroke:#1f755a;stroke-width:1.15}
-#pan .camp{position:absolute;top:95%;left:50%;translate:-50% -50%;font:bold 14px Georgia;background:#3f1c14;color:#ffde9b;border:1px solid;padding:1px 12px;border-radius:7px}
+#pan .camp{position:absolute;top:96%;left:50%;translate:-50% -50%;font:bold 14px Georgia;background:#3f1c14;color:#ffde9b;border:1px solid;padding:1px 12px;border-radius:7px}
 #pan .stop i{width:clamp(44px,7.2dvh,60px)}
 #pan .stop b{font-size:12px;line-height:19px}
 #pan .stop:enabled i{border:3px solid #ffe78f;box-shadow:0 0 0 2px #622914,0 2px 10px #6c3917}
@@ -228,3 +228,27 @@ main.resolving #status{color:#e1bfa1;font-size:12px}
 #dungeon #scout{min-height:84px}
 #dungeon #enter{text-align:center;margin:0;padding:12px}
 @media(prefers-reduced-motion:reduce){.hunterSprite{animation:none}}
+
+/* A taller stage without changing the six-column touch grid. */
+#pan .mapIcon{width:92%;height:92%;margin:0;background:url(motion/icons.webp) no-repeat 0 50%/1700% 100%}
+main>#scene{min-height:187px}
+#party{padding-top:calc(40px + env(safe-area-inset-top))}
+#party .foe:not(:only-child) .mon{top:-3px;bottom:45px}
+#party .foe:only-child .mon{top:-4px;bottom:32px}
+#party .foe .strip{width:min(97cqw,108cqh)}
+#party .foe:only-child .strip{width:min(98cqw,108cqh)}
+#party .foe em{z-index:1}
+main>header{height:calc(38px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+main>#scene{margin-top:calc(-38px - env(safe-area-inset-top))}
+main>header button{padding:5px 8px}
+main>#tip{display:none}
+main>#rule{padding:2px 6px;line-height:15px;font-size:11px}
+main>#status,main.resolving>#status{height:25px}
+#grid{margin-block:5px 7px}
+@media(max-height:740px){
+ main{width:min(100vw,max(294px,100dvh - 329px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+ main>#scene{min-height:174px}
+ main>header button{padding:4px 6px}
+}
+.hunterSprite{background-image:var(--strip)}
+.hunterSprite.waiting{background-image:var(--still);background-size:100% 100%;animation:none}
