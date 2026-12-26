@@ -252,3 +252,50 @@ main>#status,main.resolving>#status{height:25px}
 }
 .hunterSprite{background-image:var(--strip)}
 .hunterSprite.waiting{background-image:var(--still);background-size:100% 100%;animation:none}
+
+/* XXIII. Keep the board anchored while the combat readout changes. */
+main{width:min(100vw,510px,max(300px,calc((100dvh - 302px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.2)));padding-top:env(safe-area-inset-top)}
+main>#scene{margin-top:0;min-height:142px}
+#party{padding-top:6px}
+#party .foe .strip,#party .foe:only-child .strip{width:round(down,min(98cqw,107cqh),1px)}
+#brief{height:29px;display:grid;align-content:center;text-align:center;background:linear-gradient(90deg,#301219,#632e20,#301219);border-block:1px solid #995a34;overflow:hidden}
+#brief>*{grid-column:1;min-width:0}
+#brief #rule,#brief #status,#brief #log{display:block;color:#ffe6b3;background:none;height:auto;min-height:0;font:700 clamp(10px,2.97vw,12px)/13px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;padding:0 3px}
+#brief #status{color:white}
+#brief #gravity:not([hidden]){height:27px;margin:0;padding:0 8px;font-size:11px}
+#brief #status:empty,main.resolving #brief :is(#gravity,#log),main:not(.resolving) #brief:has(#gravity:not([hidden])) :is(#rule,#log,#status),main:not(.resolving) #brief:has(#status:not(:empty)) :is(#rule,#log),main:not(.resolving) #brief:has(.last) #rule{display:none}
+#totals{height:37px;gap:1px;margin:1px 3px}
+#totals span{display:flex;justify-content:center;gap:4px;align-items:center;border:0;background:none;box-shadow:none;padding:0}
+#totals span:before{display:none}
+#totals span i{position:relative;display:block;width:min(6.5vw,26px);flex:none;aspect-ratio:1}
+#totals i svg{display:block;width:100%;height:100%}
+#totals span i small,#totals span[data-echo] i:after{position:absolute;bottom:-3px;left:50%;translate:-50%;background:#2b1021ed;padding:0 3px;border-radius:5px}
+#totals span b{font-size:clamp(16px,5.3vw,23px)}
+#totals span:last-child b{font-size:clamp(13px,4.1vw,18px)}
+#totals span.firing{background:radial-gradient(ellipse,currentColor -170%,#240e17 90%);box-shadow:inset 0 0 9px currentColor}
+#totals span.firing:not(:last-child) b{font-size:clamp(22px,7vw,32px)}
+#totals .firing i{width:17px}
+#vitals{height:28px;display:flex;align-items:center;padding:0 6px 2px;gap:5px}
+#hp .rail{height:20px;margin:0;border:1px solid #dcaa68;border-radius:10px;background:#190c16}
+#hp #bar{background:linear-gradient(#a6ffca,#21b48d 42%,#098365 70%,#21ab87)}
+#hp #health{position:absolute;inset:0;display:grid;place-items:center;color:white;font:900 14px/20px system-ui;paint-order:stroke fill;-webkit-text-stroke:2.5px #062720;text-shadow:0 1px 2px #021916}
+#timer{width:63px;text-align:center;font:900 20px/24px system-ui;font-variant-numeric:tabular-nums;color:#ffe195;text-shadow:0 2px #150610}
+.duration{margin:0;height:4px;background:#180c14}
+.urgent #timer{color:#ff9073}
+.urgent #clock{background:#ff6947}
+#grid{margin:5px 5px 8px;flex:none}
+#grid .gem{width:100%;height:100%}
+#grid .here .gem{width:94%;height:94%}
+footer{padding-inline:6px;gap:6px}
+footer button{height:42px}
+#burst{flex:1;max-width:none}
+#hint{min-width:20%}
+#more{width:43px;font-size:20px;padding:0}
+#options{width:min(84vw,310px);color:#fff2ce;background:linear-gradient(#56291d,#270e15);border:2px solid #c98b48;border-radius:15px;text-align:center}
+#options h2{margin:0 0 12px}
+#options button{display:block;width:100%;background:var(--leather);border:1px solid #c68949;margin-top:7px;height:44px}
+#options #resume{background:#955022}
+#options #stage{display:inline;margin-left:4px}
+@media(max-height:700px){
+ #party .foe .strip,#party .foe:only-child .strip{width:min(98cqw,99cqh);width:round(down,min(98cqw,99cqh),1px)}
+}

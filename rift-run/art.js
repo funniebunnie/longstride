@@ -34,7 +34,7 @@ function portrait(k){
  const m=monsters[k],full=fullSheets.has(k)
  const size=[100,103,97,94,111,98,110,80,83,84,102,75,102,102,91,101,100][k]
  const idle=idleSheet[k]
- const sheet='<span class="strip" style="--idle:url(./motion/'+(idle||m.key)+'.webp);--art:url(./motion/'+m.key+'.webp);--side:'+size+';--speed:'+(full?1320+k*17:k===10?840:k===4?1820:1450+62*(k%6))+'ms"></span>'
+ const sheet='<span class="strip" style="--idle:url(./motion/'+(idle||m.key)+'.webp?v=27);--art:url(./motion/'+m.key+'.webp?v=27);--side:'+size+';--speed:'+(full?1320+k*17:k===10?840:k===4?1820:1450+62*(k%6))+'ms"></span>'
  const poses=full?'':Object.entries(m.poses).filter(([name])=>name!=='idle').map(([name,[[,h]]])=>
     '<img class="'+name+'" alt="" src="./art/'+m.key+'-'+name+'1.webp" style="height:'+Math.min(100,h*size*0.91)+'%;bottom:0">').join('')
  return '<span aria-hidden="true" class="mon '+(full?'full':'single')+'" data-frame="idle">'+sheet+poses+'</span>'
