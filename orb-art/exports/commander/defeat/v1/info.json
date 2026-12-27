@@ -1,0 +1,13 @@
+{
+  "key": "commander",
+  "motion": "defeat",
+  "version": 1,
+  "frames": 1,
+  "cellPx": 256,
+  "fps": 12,
+  "loop": false,
+  "baselineY": 245,
+  "status": "review",
+  "source": "Published v50 motion/commander-idle.webp, cell 1",
+  "notes": "Single key pose only. Preview shows the same cell on two backgrounds. No animation or approved game strip."
+}
