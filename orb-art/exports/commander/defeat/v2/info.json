@@ -1,0 +1,52 @@
+{
+  "key": "commander",
+  "motion": "defeat",
+  "version": 2,
+  "frames": 1,
+  "cellPx": null,
+  "fps": null,
+  "loop": false,
+  "baselineY": null,
+  "status": "review",
+  "source": "Published motion/commander-idle.webp, first RGBA cell, 256x256",
+  "notes": "Alternative final stills only. C recommended. Cell, frame rate and baseline pending production approval.",
+  "width": 640,
+  "height": 384,
+  "model": "anima-aesthetic-v1.1.safetensors",
+  "sampler": "euler",
+  "scheduler": "simple",
+  "cfg": 4.4,
+  "steps": 28,
+  "candidates": [
+    {
+      "candidate": "A",
+      "seed": 604121,
+      "elapsedSeconds": 301.443,
+      "observedPeakDeviceGiB": 7.26,
+      "denoise": 0.67,
+      "guide": "commander-prone-guide.png",
+      "positive": "masterpiece, best quality, game cg, character sheet, same character in two poses, chibi, fantasy, dwarf king, orange hair, thick orange beard, braided beard, gold crown, sun symbol, red cape, dark purple armor, gold pauldrons, boots, gauntlets, round shield, thick dark outlines, cel shading, vibrant colors, simple background, blue-grey ground, full body, from above, foreshortening, lying, on stomach, face down, unconscious, defeated, spread arms, closed eyes. The same tiny bearded armored king is lying flat on his stomach on the right, completely collapsed face down on the dungeon floor. His crowned head rests on the floor at lower right, cheek pressed down, face hidden. His feet extend to the left. Red cape draped flat across his back with a gold hem. His arms lie limp alongside his body. A round shield with golden sun emblem lies flat on the ground beside his hand. Bold smooth cartoon lineart, soft contact shadow.",
+      "negative": "worst quality, low quality, blurry, bad anatomy, malformed hands, standing, sitting, kneeling, crawling, raised head, looking at viewer, open eyes, smiling, blood, gore, floating, levitation, text, signature, watermark, stars, sparkles, holding shield, sword, extra limbs, multiple heads, photorealistic, 3d, sketch, pixel art, outline only, unfinished"
+    },
+    {
+      "candidate": "B",
+      "seed": 604122,
+      "elapsedSeconds": 29.117,
+      "observedPeakDeviceGiB": 5.88,
+      "denoise": 0.585,
+      "guide": "commander-prone-b.png",
+      "positive": "masterpiece, best quality, game cg, character sheet, same character in two poses, chibi, fantasy, dwarf king, orange hair, thick orange beard, braided beard, (wearing a large golden royal crown with tall triangular points and a sun emblem:1.42), gold headwear, gold trim, red cape, dark purple armor, gold pauldrons, boots, gauntlets, round shield, thick dark outlines, cel shading, vibrant colors, simple background, blue-grey ground, full body, from above, foreshortening, lying, on stomach, face down, unconscious, defeated, spread arms, closed eyes. His ornate spiked golden crown is still firmly on his head. The same tiny bearded armored king is lying flat on his stomach on the right, completely collapsed face down on the dungeon floor. His crowned head rests on the floor at lower right, cheek pressed down, face hidden. His feet extend to the left. Red cape draped flat across his back with a gold hem. His arms lie limp alongside his body. A round shield with golden sun emblem lies flat on the ground beside his hand. Bold smooth cartoon lineart, soft contact shadow.",
+      "negative": "worst quality, low quality, blurry, bad anatomy, malformed hands, bare head, silver armor, long cape, long body, standing, sitting, kneeling, crawling, raised head, looking at viewer, open eyes, smiling, blood, gore, floating, levitation, text, signature, watermark, stars, sparkles, holding shield, sword, extra limbs, multiple heads, photorealistic, 3d, sketch, pixel art, outline only, unfinished"
+    },
+    {
+      "candidate": "C",
+      "seed": 604123,
+      "elapsedSeconds": 29.06,
+      "observedPeakDeviceGiB": 5.94,
+      "denoise": 0.63,
+      "guide": "commander-prone-c.png",
+      "positive": "masterpiece, best quality, game cg, character sheet, same character in two poses, chibi, fantasy, dwarf king, orange hair, thick orange beard, braided beard, (wearing a large golden royal crown with tall triangular points and a sun emblem:1.35), orange beard, ornate gold trim, (outstretched arms, purple gloves:1.25), brown leather boots, visible boot soles, red cape, dark purple armor, gold pauldrons, boots, gauntlets, round shield, thick dark outlines, cel shading, vibrant colors, simple background, blue-grey ground, full body, from above, foreshortening, lying, on stomach, face down, unconscious, defeated, spread arms, closed eyes. His ornate spiked golden crown is still firmly on his head. The same tiny bearded armored king is lying flat on his stomach on the right, completely collapsed face down on the dungeon floor. His crowned head rests on the floor at lower right, cheek pressed down, face hidden. His feet extend to the left. Red cape draped flat across his back with a gold hem. Both short armored arms are sprawled out to his sides, purple gloved hands resting on the floor. His brown boot soles face the viewer. His thick orange beard spills on the ground. A round shield with golden sun emblem lies flat on the ground beside his hand. Bold smooth cartoon lineart, soft contact shadow.",
+      "negative": "worst quality, low quality, blurry, bad anatomy, malformed hands, bare head, silver armor, long cape, long body, standing, sitting, kneeling, crawling, raised head, looking at viewer, open eyes, smiling, blood, gore, floating, levitation, text, signature, watermark, stars, sparkles, holding shield, sword, extra limbs, multiple heads, photorealistic, 3d, sketch, pixel art, outline only, unfinished"
+    }
+  ]
+}
