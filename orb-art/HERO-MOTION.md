@@ -26,3 +26,12 @@ Before integrating a hero or releasing gameplay changes, check this file and the
 - [ ] Report what was incorporated, remaining differences and the tested game revision in the developer issue.
 
 Timings use zero-based frames at 24 fps. The gameplay engine owns damage and Guard. Reference files in the project owner's Library are `Tempest-V7-Locked.zip` and `Tempest-Moves-V7.html`.
+
+### 2026-12-28 · Shifter (2) · V6 review
+
+All 12 motion previews are available in the project owner's Library. Use `Shifter-Full-Review-V6.html` and `Shifter-Review-Source-V6.zip`. This is a review build. Keep the approved idle. The full pack is awaiting visual approval and a stage adapter.
+
+- New art for Six-Sword, Guard, Block, taking damage, entrance, victory and defeat. The two flanking blows and descending kick in Six-Sword are choreography for one enhanced attack. Do not award three additional attacks. Storm throws one green-accented kunai per living target. Six-Storm launches the volley from a single point.
+- **Pending gameplay change — Phantom.** Replace Shifter’s flat +2 damage per combo after the fourth with a five-combo activation, including cascades. Resolve the full board before attacking. Show her portrait once, then echo every Sword and Storm attack, including enhanced attacks, at 50% for the turn. The cyan shadow follows five frames later at 30 fps. Echoes cannot recursively trigger. Confirm rounding and retargeting before release. Update the passive description, hint estimates and combat accounting together.
+- **Already in source — Shadow Illusion V4.** Keep this diamond technique separate from Phantom. One violet decoy per diamond group absorbs up to 3 on one incoming hit before Guard, then the fox retaliates for group size + 2. Unused decoys expire. Preserve the centered attack, badge and V4 timing. The player demonstrates one group at a time.
+- Review checks used a Node canvas harness, 14 selections and 3,892 rendered frames across variants. Outstanding game checks include four versus five combos, a fifth combo via cascade, mixed Sword and Storm, death between attack and echo, multiple diamonds, partial Guard, reduced motion and mobile layout. No gameplay files changed in this handoff.
