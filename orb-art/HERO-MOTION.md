@@ -4,6 +4,15 @@ Before integrating a hero or releasing gameplay changes, check this file and the
 
 ## Hunter patch notes
 
+### 2026-12-30 · Tempest (4) · All 17 animations approved
+
+**Please integrate in the next game playtest and View All Animations.** The owner approved the complete redraw after the timing and barrier fixes. The pack, checklist and test are in the separate Dungeon Orbs game source at `art/tempest/approved-v2/`, starting with source revision `325552c`. See the new entry in the game's `HERO-MOTION.md`. The older V7 visuals and frame cutoffs below are superseded. Keep current gameplay rules.
+
+- Use the approved rear idle, Strike 1–3, Storm 1–3, Six Strikes, Six Storms, Chain Lightning, Skyfall, Guard, Block, Flinch, Entrance, Victory and Defeat. Each spell starts at the orb. Shorter combos have their own recoveries.
+- Strike 3 lasts 1,700 ms at 1×. The final charge runs from 770 to 1,150 ms. Impacts land at 340, 690 and 1,270 ms. Use the per-move timings for the other casts.
+- The round barrier must clear both boots during Guard and Block, including impact and fade. Keep the hero hidden during the puzzle and hold the victory pose through the transition.
+- The eight sheets and 434 sampled frames matched the approved review. Integration and in-game checks are pending. Verify the shared renderer, targeting, partial Guard, reduced motion and victory on phones. Reply on [issue #1](https://github.com/funniebunnie/longstride/issues/1) with the tested game build and any remaining differences.
+
 ### 2026-12-28 · Tempest (4) · V7 locked
 
 **Developer action required.** Review the main game against the approved V7 player and close the gaps below. Keep the original idle. All 12 moves are approved, including the optional entrance. This revision changes combat presentation only. No balance changes were approved.
